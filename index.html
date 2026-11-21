@@ -3,1954 +3,2314 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Simulaci?n interactiva de un motor de cuatro tiempos y el ciclo Otto.">
-  <meta name="theme-color" content="#0b0d12">
-  <meta property="og:title" content="Motor 4T | Ciclo Otto interactivo">
-  <meta property="og:description" content="Explora la admisi?n, compresi?n, explosi?n y escape en una simulaci?n visual del motor 4T.">
-  <title>Motor 4T | Ciclo Otto interactivo</title>
+  <title>Física Interactiva</title>
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
-          colors: {
-            engine: { intake: '#38bdf8', compression: '#fbbf24', combustion: '#f97316', exhaust: '#94a3b8' }
-          },
-          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'], mono: ['monospace'] }
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
         }
       }
     }
   </script>
+  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', sans-serif; }
-    .font-mono { font-family: monospace; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #09090b;
+      color: #f4f4f5;
+    }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
-    .engine-panel { background: #151922; border: 1px solid #252b38; }
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #0b0d12; }
-    ::-webkit-scrollbar-thumb { background: #303746; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #465064; }
+    .mini-card {
+      background-color: #0f0f11;
+      border: 1px solid #1c1c20;
+    }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: #09090b; }
+    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 2px; }
+    @keyframes alertPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.15; } }
+    .alarm-blink { animation: alertPulse 0.9s infinite; }
   </style>
 </head>
-<body class="bg-[#0b0d12] text-slate-100 min-h-screen selection:bg-orange-500 selection:text-white">
-  <header class="border-b border-slate-800/80 bg-[#0f1219]">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
-      <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p class="text-xs font-semibold uppercase tracking-[0.2em] text-orange-400">Simulaci?n mec?nica</p>
-          <h1 class="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">Motor 4T ? Ciclo Otto</h1>
-        </div>
-        <span class="w-fit rounded-full border border-orange-500/30 bg-orange-500/10 px-3 py-1 text-xs font-mono text-orange-300">720? = 1 ciclo</span>
+<body class="min-h-screen selection:bg-zinc-200 selection:text-zinc-900">
+
+  <!-- NAV -->
+  <header class="sticky top-0 z-50 bg-zinc-950 border-b border-zinc-800/50">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6">
+      <div class="flex items-center justify-between h-12">
+        <a href="#hero" class="text-sm font-medium text-zinc-200 tracking-tight">Física Interactiva</a>
+        <nav class="hidden md:flex items-center gap-1 text-xs font-mono text-zinc-500">
+          <a href="#motor-4-tiempos" class="px-2.5 py-1 hover:text-zinc-200 transition">Motor 4T</a>
+          <a href="#inercia-trailer" class="px-2.5 py-1 hover:text-zinc-200 transition">Inercia</a>
+          <a href="#presion-comparada" class="px-2.5 py-1 hover:text-zinc-200 transition">Presión</a>
+          <a href="#altura-vs-altitud" class="px-2.5 py-1 hover:text-zinc-200 transition">Altitud</a>
+          <a href="#flujo-laminar" class="px-2.5 py-1 hover:text-zinc-200 transition">Flujo</a>
+        </nav>
+        <button id="mobileMenuBtn" class="md:hidden text-zinc-500 hover:text-zinc-200 p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
       </div>
+    </div>
+    <div id="mobileMenu" class="hidden md:hidden px-4 pb-3 space-y-0.5 bg-zinc-950 border-b border-zinc-800 text-xs font-mono">
+      <a href="#motor-4-tiempos" class="block px-2 py-1.5 text-zinc-400 hover:text-zinc-200">Motor 4T</a>
+      <a href="#inercia-trailer" class="block px-2 py-1.5 text-zinc-400 hover:text-zinc-200">Inercia</a>
+      <a href="#presion-comparada" class="block px-2 py-1.5 text-zinc-400 hover:text-zinc-200">Presión</a>
+      <a href="#altura-vs-altitud" class="block px-2 py-1.5 text-zinc-400 hover:text-zinc-200">Altitud AGL/MSL</a>
+      <a href="#flujo-laminar" class="block px-2 py-1.5 text-zinc-400 hover:text-zinc-200">Flujo Laminar</a>
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-    <section id="motor-4-tiempos" aria-labelledby="engine-title">
-      <div class="mb-6 max-w-3xl">
-        <h2 id="engine-title" class="text-xl font-bold text-white sm:text-2xl">Observa c?mo trabaja un motor de cuatro tiempos</h2>
-        <p class="mt-2 text-sm leading-relaxed text-slate-400 sm:text-base">Recorre el ciclo Otto y comprueba c?mo el pist?n, las v?lvulas y el cig?e?al se coordinan durante la admisi?n, compresi?n, explosi?n y escape.</p>
-      </div>
-    <!-- 1. MOTOR A PISTÓN DE 4 TIEMPOS (CICLO OTTO) -->
+  <!-- HERO -->
+  <section id="hero" class="py-14 sm:py-20 border-b border-zinc-800/40">
+    <div class="max-w-2xl mx-auto px-4 sm:px-6">
+      <h1 class="text-2xl sm:text-4xl font-semibold tracking-tight text-zinc-100 mb-3">
+        Física y mecánica explicadas visualmente.
+      </h1>
+      <p class="text-zinc-500 text-sm leading-relaxed">
+        Cinco fenómenos fundamentales con simulaciones interactivas en tiempo real.
+      </p>
+    </div>
+  </section>
 
-    <!-- ========================================================================= -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-20">
 
-    <section id="motor-4-tiempos" class="scroll-mt-24">
-
-      <div class="border-b border-slate-800 pb-4 mb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
-
+    <section id="motor-4-tiempos" class="scroll-mt-16">
+      <div class="mb-5 pb-3 border-b border-zinc-800/60 flex items-baseline justify-between">
         <div>
-
-          <div class="inline-flex items-center gap-2 text-xs font-bold tracking-wider uppercase text-orange-400 mb-1">
-
-            <span class="w-2 h-2 rounded-full bg-orange-500"></span> Termodinámica y Mecánica de Precisión
-
-          </div>
-
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
-
-            1. Motor a Pistón de 4 Tiempos (Ciclo Otto)
-
-          </h2>
-
-          <p class="text-slate-400 mt-1 max-w-2xl text-xs sm:text-sm">
-
-            Simulación mecánica con cinemática real biela-manivela, árbol de levas y válvulas sincronizadas en un ciclo termodinámico de 720° de rotación.
-
-          </p>
-
+          <span class="text-[10px] font-mono text-zinc-600 uppercase tracking-widest block mb-1">01 · Termodinámica</span>
+          <h2 class="text-lg font-semibold text-zinc-100">Motor a Pistón de 4 Tiempos</h2>
         </div>
-
-        <div class="flex items-center gap-2">
-
-          <span class="px-3 py-1 bg-orange-500/10 text-orange-400 border border-orange-500/30 rounded-lg text-xs font-mono font-bold">
-
-            720° de Giro = 1 Ciclo Completo
-
-          </span>
-
-        </div>
-
+        <span class="text-[11px] font-mono text-zinc-600">720° = 1 ciclo</span>
       </div>
 
-
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-
-
-        <!-- Left: Canvas Simulation & Rigid Zero-Jitter Controls -->
-
-        <div class="lg:col-span-7 space-y-4">
-
-          <div class="glass-card rounded-2xl p-4 sm:p-5 relative overflow-hidden">
-
-
-
-            <!-- Rigid Header (Fixed Widths, NO Jittering) -->
-
-            <div class="flex items-center justify-between mb-3 h-8">
-
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Canvas & Controls -->
+        <div class="lg:col-span-7">
+          <div class="mini-card rounded-xl p-4">
+            <div class="flex items-center justify-between mb-3">
               <div class="flex items-center gap-2">
-
-                <span id="strokeBadge" class="w-32 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-blue-500 text-white shadow-md text-center inline-block">
-
+                <span id="strokeBadge" class="px-2.5 py-0.5 rounded text-[11px] font-mono font-medium bg-zinc-800 text-zinc-200 border border-zinc-700/80 inline-block">
                   1. Admisión
-
                 </span>
-
-                <span id="crankAngleDisplay" class="font-mono text-xs text-slate-300 bg-slate-800/90 px-2.5 py-1 rounded-md border border-slate-700 w-36 text-center tabular-nums inline-block">
-
-                  Cigüeñal: 000°
-
-                </span>
-
+                <span id="crankAngleDisplay" class="font-mono text-[11px] text-zinc-500 tabular-nums">000°</span>
               </div>
-
-              <div class="flex items-center gap-1.5">
-
-                <button id="engineSlowMoBtn" class="px-2.5 py-1 text-xs rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
-
-                  Cámara Lenta
-
-                </button>
-
-                <button id="engineResetBtn" class="px-2.5 py-1 text-xs rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
-
-                  0° (PMS)
-
-                </button>
-
+              <div class="flex items-center gap-1 text-[11px] font-mono text-zinc-500">
+                <button id="engineSlowMoBtn" class="px-2 py-0.5 hover:text-zinc-200 transition">Lenta</button>
+                <button id="engineResetBtn" class="px-2 py-0.5 hover:text-zinc-200 transition">0°</button>
               </div>
-
             </div>
 
-
-
-            <!-- Canvas Container with Exact Fixed Dimensions -->
-
-            <div class="relative w-full aspect-[1/1] max-h-[500px] bg-slate-900/95 rounded-xl border border-slate-800 flex items-center justify-center overflow-hidden shadow-inner">
-
+            <div class="relative w-full aspect-square max-h-[440px] bg-zinc-950 rounded-lg border border-zinc-800/60 overflow-hidden">
               <canvas id="engineCanvas" width="500" height="500" class="w-full h-full object-contain cursor-crosshair"></canvas>
-
-
-
-              <!-- Spark Flash Overlay -->
-
-              <div id="sparkFlashOverlay" class="absolute inset-0 bg-yellow-300/25 pointer-events-none opacity-0 transition-opacity duration-75"></div>
-
-
-
-              <!-- Tooltip overlay on hover -->
-
-              <div id="enginePartTooltip" class="absolute bottom-3 left-3 right-3 sm:right-auto sm:max-w-xs glass-card p-3 rounded-xl text-xs border border-cyan-500/40 hidden pointer-events-none shadow-2xl backdrop-blur-md">
-
-                <div class="font-bold text-cyan-400 flex items-center gap-1.5" id="enginePartName">Componente</div>
-
-                <div class="text-slate-300 text-[11px] mt-0.5 leading-snug" id="enginePartDesc">Descripción...</div>
-
+              <div id="sparkFlashOverlay" class="absolute inset-0 bg-amber-400/10 pointer-events-none opacity-0 transition-opacity duration-75"></div>
+              <div id="enginePartTooltip" class="absolute bottom-3 left-3 right-3 sm:right-auto sm:max-w-xs bg-zinc-900/95 border border-zinc-800 p-2.5 rounded-lg text-xs hidden pointer-events-none">
+                <div class="font-medium text-zinc-200 text-xs" id="enginePartName">Componente</div>
+                <div class="text-zinc-500 text-[11px] mt-0.5 leading-snug" id="enginePartDesc">Descripción...</div>
               </div>
-
             </div>
 
-
-
-            <!-- Playback & Speed Controls -->
-
-            <div class="mt-4 pt-4 border-t border-slate-800/80 space-y-3">
-
-              <div class="flex flex-wrap items-center justify-between gap-3">
-
+            <div class="mt-3 pt-3 border-t border-zinc-800/50 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
-
-                  <button id="enginePlayPauseBtn" class="w-28 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-orange-500/20 transition-all">
-
+                  <button id="enginePlayPauseBtn" class="px-4 py-1.5 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs transition">
                     <span id="enginePlayText">Pausar</span>
-
                   </button>
-
-                  <button id="engineStepBtn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition">
-
-                    Paso (+15°)
-
-                  </button>
-
+                  <button id="engineStepBtn" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-400 text-xs font-mono border border-zinc-800 transition">+15°</button>
                 </div>
-
-
-
-                <!-- RPM slider -->
-
-                <div class="flex items-center gap-2 flex-1 max-w-xs justify-end">
-
-                  <span class="text-xs text-slate-400 font-mono">Velocidad:</span>
-
-                  <input id="engineSpeedSlider" type="range" min="10" max="200" value="50" class="w-24 sm:w-32 accent-orange-500 bg-slate-800 rounded-lg cursor-pointer">
-
-                  <span id="engineRpmLabel" class="text-xs font-mono font-bold text-orange-400 w-16 text-right tabular-nums">50 RPM</span>
-
+                <div class="flex items-center gap-2">
+                  <input id="engineSpeedSlider" type="range" min="10" max="250" value="70" class="w-24 accent-zinc-200 cursor-pointer">
+                  <span id="engineRpmLabel" class="text-[11px] font-mono text-zinc-500 w-16 text-right tabular-nums">700 RPM</span>
                 </div>
-
               </div>
 
-
-
-              <!-- Direct Stage Jump Buttons -->
-
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
-
-                <button class="stage-jump-btn px-2.5 py-2 rounded-lg text-xs font-bold transition border border-blue-500/30 bg-blue-500/10 text-blue-400 hover:bg-blue-500/20" data-deg="0">
-
-                  1. Admisión (0°)
-
-                </button>
-
-                <button class="stage-jump-btn px-2.5 py-2 rounded-lg text-xs font-bold transition border border-amber-500/30 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20" data-deg="180">
-
-                  2. Compresión (180°)
-
-                </button>
-
-                <button class="stage-jump-btn px-2.5 py-2 rounded-lg text-xs font-bold transition border border-orange-500/30 bg-orange-500/10 text-orange-400 hover:bg-orange-500/20" data-deg="360">
-
-                  3. Explosión (360°)
-
-                </button>
-
-                <button class="stage-jump-btn px-2.5 py-2 rounded-lg text-xs font-bold transition border border-slate-500/30 bg-slate-500/10 text-slate-400 hover:bg-slate-500/20" data-deg="540">
-
-                  4. Escape (540°)
-
-                </button>
-
+              <div class="grid grid-cols-4 gap-1">
+                <button class="stage-jump-btn py-1 px-1 rounded text-[11px] font-mono text-zinc-500 hover:text-zinc-200 hover:bg-zinc-900 border border-zinc-800/60 transition text-center" data-deg="0">Admisión</button>
+                <button class="stage-jump-btn py-1 px-1 rounded text-[11px] font-mono text-zinc-500 hover:text-zinc-200 hover:bg-zinc-900 border border-zinc-800/60 transition text-center" data-deg="180">Compresión</button>
+                <button class="stage-jump-btn py-1 px-1 rounded text-[11px] font-mono text-zinc-500 hover:text-zinc-200 hover:bg-zinc-900 border border-zinc-800/60 transition text-center" data-deg="360">Explosión</button>
+                <button class="stage-jump-btn py-1 px-1 rounded text-[11px] font-mono text-zinc-500 hover:text-zinc-200 hover:bg-zinc-900 border border-zinc-800/60 transition text-center" data-deg="540">Escape</button>
               </div>
 
-
-
-              <!-- Interactive Angle Scrub Slider -->
-
-              <div class="space-y-1 pt-1">
-
-                <div class="flex justify-between text-[10px] text-slate-400 font-mono">
-
-                  <span>0° (PMS)</span>
-
-                  <span>180° (PMI)</span>
-
-                  <span>360° (PMS)</span>
-
-                  <span>540° (PMI)</span>
-
-                  <span>720° (PMS)</span>
-
+              <div class="space-y-1">
+                <div class="flex justify-between text-[10px] text-zinc-600 font-mono">
+                  <span>0° PMS</span><span>180° PMI</span><span>360° PMS</span><span>540° PMI</span><span>720°</span>
                 </div>
-
-                <input id="engineCycleScrubber" type="range" min="0" max="720" step="1" value="0" class="w-full accent-cyan-400 bg-slate-800 rounded-lg cursor-pointer">
-
+                <input id="engineCycleScrubber" type="range" min="0" max="720" step="1" value="0" class="w-full accent-zinc-200 cursor-pointer">
               </div>
-
             </div>
-
           </div>
-
         </div>
 
-
-
-        <!-- Right: Rigid Height Info Card (ZERO Trembling / Shaking) -->
-
-        <div class="lg:col-span-5 space-y-4">
-
-          <!-- Active Stage Detailed Card with STRICT MIN-HEIGHT -->
-
-          <div id="stageInfoCard" class="glass-card rounded-2xl p-5 border-l-4 border-l-blue-500 transition-colors min-h-[300px] flex flex-col justify-between">
-
+        <!-- Info Panel -->
+        <div class="lg:col-span-5">
+          <div id="stageInfoCard" class="mini-card rounded-xl p-4 border-l-2 border-l-zinc-600 min-h-[300px] flex flex-col justify-between">
             <div>
-
               <div class="flex items-center justify-between mb-2">
-
-                <span id="stageCardStepNumber" class="text-[11px] font-mono font-bold tracking-widest uppercase text-blue-400">ETAPA 1 DE 4</span>
-
-                <span id="stageCardAngleSpan" class="text-[11px] font-mono text-slate-400">0° a 180° del cigüeñal</span>
-
+                <span id="stageCardStepNumber" class="text-[10px] font-mono tracking-widest uppercase text-zinc-600">ETAPA 1 DE 4</span>
+                <span id="stageCardAngleSpan" class="text-[10px] font-mono text-zinc-600">0° a 180°</span>
               </div>
-
-              <h3 id="stageCardTitle" class="text-xl font-bold text-white mb-2 min-h-[1.75rem]">Admisión: Llenado del Cilindro</h3>
-
-              <p id="stageCardDescription" class="text-slate-300 text-xs sm:text-sm leading-relaxed min-h-[4.5rem]">
-
-                El pistón desciende desde el Punto Muerto Superior (PMS) hasta el Punto Muerto Inferior (PMI). La válvula de admisión se abre empujada por el árbol de levas, creando un vacío relativo que succiona la mezcla de aire atomizado y gasolina hacia la cámara.
-
+              <h3 id="stageCardTitle" class="text-base font-medium text-zinc-100 mb-2 min-h-[1.5rem]">Admisión: Llenado del Cilindro</h3>
+              <p id="stageCardDescription" class="text-zinc-500 text-xs leading-relaxed min-h-[4rem]">
+                El pistón desciende desde el Punto Muerto Superior (PMS) hasta el Punto Muerto Inferior (PMI). La válvula de admisión se abre empujada por el árbol de levas, creando un vacío relativo que succiona la mezcla de aire atomizado y combustible hacia la cámara.
               </p>
-
             </div>
-
-
-
-            <div class="grid grid-cols-2 gap-2 text-xs font-mono bg-slate-900/80 p-3 rounded-xl border border-slate-800 mt-3">
-
+            <div class="grid grid-cols-2 gap-2 text-[11px] font-mono mt-4 pt-3 border-t border-zinc-800/60">
               <div>
-
-                <span class="text-slate-500 block text-[10px] uppercase">Válvula Admisión</span>
-
-                <span id="valvulaAdmisionStatus" class="font-bold text-emerald-400 text-[11px]">ABIERTA</span>
-
+                <span class="text-zinc-600 block text-[10px] uppercase mb-0.5">V. Admisión</span>
+                <span id="valvulaAdmisionStatus" class="font-medium text-emerald-400">ABIERTA</span>
               </div>
-
               <div>
-
-                <span class="text-slate-500 block text-[10px] uppercase">Válvula Escape</span>
-
-                <span id="valvulaEscapeStatus" class="font-bold text-rose-400 text-[11px]">CERRADA</span>
-
+                <span class="text-zinc-600 block text-[10px] uppercase mb-0.5">V. Escape</span>
+                <span id="valvulaEscapeStatus" class="font-medium text-zinc-500">CERRADA</span>
               </div>
-
               <div>
-
-                <span class="text-slate-500 block text-[10px] uppercase">Movimiento Pistón</span>
-
-                <span id="pistonMotionStatus" class="font-bold text-white text-[11px]">Baja (PMS &rarr; PMI)</span>
-
+                <span class="text-zinc-600 block text-[10px] uppercase mb-0.5">Pistón</span>
+                <span id="pistonMotionStatus" class="font-medium text-zinc-300">Baja (PMS &rarr; PMI)</span>
               </div>
-
               <div>
-
-                <span class="text-slate-500 block text-[10px] uppercase">Presión en Cámara</span>
-
-                <span id="chamberPressureStatus" class="font-bold text-cyan-300 text-[11px]">Depresión (~0.8 bar)</span>
-
+                <span class="text-zinc-600 block text-[10px] uppercase mb-0.5">Presión</span>
+                <span id="chamberPressureStatus" class="font-medium text-zinc-400">~0.8 bar</span>
               </div>
-
             </div>
-
           </div>
-
-
-
-          <!-- Parts of the Engine Explorer -->
-
-          <div class="glass-card rounded-2xl p-5">
-
-            <h4 class="text-sm font-bold text-white mb-2.5 flex items-center gap-2">
-
-              <svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-
-              </svg>
-
-              Anatomía Mecánica Principal
-
-            </h4>
-
-            <div class="space-y-2 text-xs text-slate-300">
-
-              <div class="p-2 rounded-lg bg-slate-900/60 border border-slate-800/80">
-
-                <span class="font-bold text-white">Pistón con 3 Aros:</span> Émbolo forjado con dos aros de compresión y un aro rascador de aceite.
-
-              </div>
-
-              <div class="p-2 rounded-lg bg-slate-900/60 border border-slate-800/80">
-
-                <span class="font-bold text-white">Biela en 'H':</span> Eslabón estructural que transmite la fuerza del bulón hacia el cigüeñal.
-
-              </div>
-
-              <div class="p-2 rounded-lg bg-slate-900/60 border border-slate-800/80">
-
-                <span class="font-bold text-white">Cigüeñal y Contrapesos:</span> Eje de rotación que equilibra las fuerzas alternas con contrapesos.
-
-              </div>
-
-              <div class="p-2 rounded-lg bg-slate-900/60 border border-slate-800/80">
-
-                <span class="font-bold text-white">Árbol de Levas y Válvulas:</span> Abre y cierra los conductos girando a exactamente la mitad de velocidad (1:2).
-
-              </div>
-
-            </div>
-
-
-
-            <!-- Didactic Callout: Only 1 stroke produces work -->
-
-            <div class="mt-3 p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-300/90 leading-relaxed">
-
-              <strong>💡 Dato Clave:</strong> De los 4 tiempos, <span class="text-amber-200 underline font-semibold">solo la Explosión (Tiempo 3) genera trabajo motriz</span>. Los otros tres tiempos son arrastrados por la inercia del volante.
-
-            </div>
-
-          </div>
-
         </div>
-
-
-
       </div>
-
     </section>
 
-
-
     <!-- ========================================================================= -->
+    <!-- 02. INERCIA Y MARCOS DE REFERENCIA -->
+    <!-- ========================================================================= -->
+    <section id="inercia-trailer" class="scroll-mt-20">
+      <div class="mb-6 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 border-b border-zinc-800/80 pb-3">
+        <div>
+          <span class="text-[11px] font-mono text-zinc-500 uppercase tracking-wider block mb-1">02 / Dinámica Clásica</span>
+          <h2 class="text-xl sm:text-2xl font-semibold text-zinc-100 tracking-tight">
+            Inercia & Salto dentro de un Tráiler en Movimiento
+          </h2>
+        </div>
+        <span class="text-xs font-mono text-zinc-500">&Sigma;Fx = 0 &rarr; Vx = constante</span>
+      </div>
 
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-8">
+          <div class="mini-card rounded-xl p-4">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center p-0.5 bg-zinc-900 rounded-lg border border-zinc-800 text-[11px] font-mono">
+                <button id="trailerFrameExternalBtn" class="px-2.5 py-1 rounded-md bg-zinc-200 text-zinc-950 font-medium transition">Externo</button>
+                <button id="trailerFrameInternalBtn" class="px-2.5 py-1 rounded-md text-zinc-500 hover:text-zinc-200 transition">Interno</button>
+              </div>
+              <span id="trailerStateBadge" class="text-[11px] font-mono text-zinc-500 tabular-nums">En el suelo</span>
+            </div>
+
+            <div class="relative w-full aspect-[16/9] min-h-[260px] bg-zinc-950 rounded-lg border border-zinc-800/60 overflow-hidden">
+              <canvas id="trailerCanvas" width="800" height="420" class="w-full h-full object-cover"></canvas>
+              <div class="absolute top-3 left-3 bg-zinc-900/90 px-2.5 py-1.5 rounded-lg border border-zinc-800 font-mono text-[11px] space-y-1">
+                <div class="flex gap-3 justify-between"><span class="text-zinc-600">Camión</span><span id="hudTruckSpeed" class="text-zinc-300 tabular-nums">100 km/h</span></div>
+                <div class="flex gap-3 justify-between"><span class="text-zinc-600">Saltador Vx</span><span id="hudJumperVx" class="text-zinc-300 tabular-nums">100 km/h</span></div>
+                <div class="flex gap-3 justify-between"><span class="text-zinc-600">&Delta;X relativo</span><span id="hudDeltaX" class="text-zinc-500 tabular-nums">&plusmn;0.00 m</span></div>
+              </div>
+              <div class="absolute bottom-4 left-1/2 -translate-x-1/2 z-20">
+                <button id="trailerJumpBtn" class="px-5 py-1.5 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs transition active:scale-95">
+                  Saltar (Espacio)
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-3 pt-3 border-t border-zinc-800/50 space-y-3">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px] font-mono">
+                <button class="scenario-btn p-2 rounded-lg border bg-zinc-900 border-zinc-700 text-zinc-200 text-left transition" data-scenario="constant">Vel. Cte.<span class="block text-zinc-600 text-[10px]">Mismo punto</span></button>
+                <button class="scenario-btn p-2 rounded-lg border bg-zinc-950 border-zinc-800 text-zinc-500 hover:text-zinc-200 text-left transition" data-scenario="brake">Frenazo<span class="block text-zinc-600 text-[10px]">Vuela adelante</span></button>
+                <button class="scenario-btn p-2 rounded-lg border bg-zinc-950 border-zinc-800 text-zinc-500 hover:text-zinc-200 text-left transition" data-scenario="accelerate">Aceleración<span class="block text-zinc-600 text-[10px]">Cae atrás</span></button>
+                <button class="scenario-btn p-2 rounded-lg border bg-zinc-950 border-zinc-800 text-zinc-500 hover:text-zinc-200 text-left transition" data-scenario="openbed">Pickup abierta<span class="block text-zinc-600 text-[10px]">Viento exterior</span></button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="space-y-1">
+                  <div class="flex justify-between text-[11px]"><span class="text-zinc-500">Velocidad:</span><span id="truckSpeedLabel" class="font-mono text-zinc-300 tabular-nums">100 km/h</span></div>
+                  <input id="truckSpeedSlider" type="range" min="0" max="140" value="100" class="w-full accent-zinc-200 cursor-pointer">
+                </div>
+                <div class="space-y-1">
+                  <div class="flex justify-between text-[11px]"><span class="text-zinc-500">Altura del salto:</span><span id="jumpPowerLabel" class="font-mono text-zinc-300 tabular-nums">0.8 m</span></div>
+                  <input id="jumpPowerSlider" type="range" min="0.4" max="1.5" step="0.1" value="0.8" class="w-full accent-zinc-200 cursor-pointer">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4">
+          <div class="mini-card rounded-xl p-4 text-xs text-zinc-500 space-y-2.5 leading-relaxed">
+            <div class="text-sm font-medium text-zinc-200">1ª Ley de Newton</div>
+            <p>Al saltar, el cuerpo conserva la velocidad horizontal del camión. El aire confinado también viaja a esa velocidad — <span class="text-zinc-300">sin fuerza neta horizontal</span>, el aterrizaje es en el mismo punto.</p>
+            <div class="pt-2 border-t border-zinc-800/50 space-y-1 font-mono text-[11px] text-zinc-600">
+              <div>Marco interno → salto vertical.</div>
+              <div>Marco externo → parábola balística.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="presion-comparada" class="scroll-mt-16">
+      <div class="mb-5 pb-3 border-b border-zinc-800/60 flex items-baseline justify-between">
+        <div>
+          <span class="text-[10px] font-mono text-zinc-600 uppercase tracking-widest block mb-1">03 · Mecánica de Fluidos</span>
+          <h2 class="text-lg font-semibold text-zinc-100">Presión Atmosférica vs. Hidrostática</h2>
+        </div>
+        <span class="text-[11px] font-mono text-zinc-600">P = Patm + &rho;&middot;g&middot;h</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-8">
+          <div class="mini-card rounded-xl p-4">
+            <div class="flex items-center justify-between mb-3">
+              <span id="pressureLocationTitle" class="text-sm font-medium text-zinc-200">Nivel del Mar (Superficie)</span>
+              <span id="elevationGaugeBadge" class="text-[11px] font-mono text-zinc-500 tabular-nums">0 m</span>
+            </div>
+
+            <div class="relative w-full aspect-[16/9] min-h-[260px] bg-zinc-950 rounded-lg border border-zinc-800/60 overflow-hidden">
+              <canvas id="pressureCanvas" width="800" height="420" class="w-full h-full object-cover"></canvas>
+              <div id="depthIndicatorMarker" class="absolute right-3 top-1/2 -translate-y-1/2 bg-zinc-900/95 p-2 rounded-lg border border-zinc-800 text-right font-mono">
+                <div class="text-[10px] text-zinc-600">Presión</div>
+                <div id="canvasPressureAtm" class="text-sm font-semibold text-zinc-100 tabular-nums">1.00 atm</div>
+                <div id="canvasPressureKpa" class="text-[10px] text-zinc-500 tabular-nums">101.3 kPa</div>
+              </div>
+            </div>
+
+            <div class="mt-3 pt-3 border-t border-zinc-800/50 space-y-3">
+              <div class="space-y-1">
+                <div class="flex justify-between text-[11px]">
+                  <span class="text-zinc-500">Altitud / Profundidad:</span>
+                  <span id="sliderValueText" class="font-mono text-zinc-300 tabular-nums">0 m (Mar)</span>
+                </div>
+                <input id="pressureAltitudeSlider" type="range" min="-200" max="8848" step="10" value="0" class="w-full accent-zinc-200 cursor-pointer">
+              </div>
+
+              <div class="flex flex-wrap gap-1 text-[11px] font-mono">
+                <button class="landmark-btn px-2.5 py-1 rounded border bg-zinc-950 border-zinc-800 text-zinc-500 hover:text-zinc-200 transition" data-val="8848">Everest 8848m</button>
+                <button class="landmark-btn px-2.5 py-1 rounded border bg-zinc-950 border-zinc-800 text-zinc-500 hover:text-zinc-200 transition" data-val="2240">CDMX 2240m</button>
+                <button class="landmark-btn px-2.5 py-1 rounded border bg-zinc-900 border-zinc-700 text-zinc-200 transition" data-val="0">Mar 0m</button>
+                <button class="landmark-btn px-2.5 py-1 rounded border bg-zinc-950 border-zinc-800 text-zinc-500 hover:text-zinc-200 transition" data-val="-30">Buceo -30m</button>
+                <button class="landmark-btn px-2.5 py-1 rounded border bg-zinc-950 border-zinc-800 text-zinc-500 hover:text-zinc-200 transition" data-val="-100">-100m</button>
+                <button class="landmark-btn px-2.5 py-1 rounded border bg-zinc-950 border-zinc-800 text-zinc-500 hover:text-zinc-200 transition" data-val="-3800">Titanic -3800m</button>
+                <button class="landmark-btn px-2.5 py-1 rounded border bg-zinc-950 border-zinc-800 text-zinc-500 hover:text-zinc-200 transition" data-val="-10928">Marianas</button>
+              </div>
+
+              <div class="grid grid-cols-4 gap-2 pt-2 border-t border-zinc-800/50 font-mono">
+                <div class="p-2 rounded-lg bg-zinc-900/40 border border-zinc-800/60">
+                  <div class="text-[10px] text-zinc-600 uppercase mb-0.5">atm</div>
+                  <div id="unitAtm" class="text-sm font-semibold text-zinc-200 tabular-nums">1.00</div>
+                </div>
+                <div class="p-2 rounded-lg bg-zinc-900/40 border border-zinc-800/60">
+                  <div class="text-[10px] text-zinc-600 uppercase mb-0.5">kPa</div>
+                  <div id="unitKpa" class="text-sm font-semibold text-zinc-200 tabular-nums">101.3</div>
+                </div>
+                <div class="p-2 rounded-lg bg-zinc-900/40 border border-zinc-800/60">
+                  <div class="text-[10px] text-zinc-600 uppercase mb-0.5">bar</div>
+                  <div id="unitBar" class="text-sm font-semibold text-zinc-200 tabular-nums">1.013</div>
+                </div>
+                <div class="p-2 rounded-lg bg-zinc-900/40 border border-zinc-800/60">
+                  <div class="text-[10px] text-zinc-600 uppercase mb-0.5">psi</div>
+                  <div id="unitPsi" class="text-sm font-semibold text-zinc-200 tabular-nums">14.7</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4">
+          <div class="mini-card rounded-xl p-4 text-xs text-zinc-500 space-y-2.5 leading-relaxed">
+            <div class="text-sm font-medium text-zinc-200">Densidad e Incompresibilidad</div>
+            <p>El agua es ~<span class="text-zinc-300">800× más densa</span> que el aire. Toda la atmósfera terrestre ejerce 1 atm (101.3 kPa) al nivel del mar.</p>
+            <p>En el océano, solo <span class="text-zinc-300">10 m de profundidad</span> equivalen a 1 atmósfera adicional.</p>
+            <div class="pt-2 border-t border-zinc-800/50 font-mono text-[11px] text-zinc-600">Ley de Boyle: P &middot; V = cte</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="altura-vs-altitud" class="scroll-mt-16">
+      <div class="mb-5 pb-3 border-b border-zinc-800/60 flex items-baseline justify-between">
+        <div>
+          <span class="text-[10px] font-mono text-zinc-600 uppercase tracking-widest block mb-1">04 · Aeronáutica</span>
+          <h2 class="text-lg font-semibold text-zinc-100">Altura vs. Altitud (AGL / MSL)</h2>
+        </div>
+        <span class="text-[11px] font-mono text-zinc-600">AGL = MSL − Elevación</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-8">
+          <div class="mini-card rounded-xl p-4">
+            <div class="flex items-center justify-between mb-3">
+              <span id="flightStatusBadge" class="text-[11px] font-mono text-zinc-500">Crucero</span>
+              <button id="flightAutoPilotBtn" class="px-2.5 py-1 rounded text-[11px] font-mono bg-zinc-900 text-zinc-400 border border-zinc-800 hover:text-zinc-100 transition">
+                Piloto automático
+              </button>
+            </div>
+
+            <div class="relative w-full aspect-[16/9] min-h-[260px] bg-zinc-950 rounded-lg border border-zinc-800/60 overflow-hidden">
+              <canvas id="altitudeCanvas" width="800" height="420" class="w-full h-full object-cover"></canvas>
+              <div id="gpwsWarningBanner" class="absolute top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded bg-rose-600 text-white font-mono text-[11px] uppercase tracking-widest border border-rose-500 alarm-blink hidden">
+                TERRAIN — PULL UP
+              </div>
+              <div class="absolute bottom-3 left-3 bg-zinc-900/90 p-2 rounded-lg border border-zinc-800 font-mono text-[11px] space-y-1">
+                <div class="flex gap-4 justify-between"><span class="text-zinc-500">MSL</span><span id="hudMslAlt" class="text-zinc-200 tabular-nums">2,500 m (8,202 ft)</span></div>
+                <div class="flex gap-4 justify-between"><span class="text-zinc-500">AGL</span><span id="hudAglAlt" class="text-emerald-400 tabular-nums">1,500 m (4,921 ft)</span></div>
+                <div class="flex gap-4 justify-between border-t border-zinc-800/60 pt-1"><span class="text-zinc-600">Elevación</span><span id="hudElevation" class="text-zinc-500 tabular-nums">1,000 m</span></div>
+              </div>
+            </div>
+
+            <div class="mt-3 pt-3 border-t border-zinc-800/50 space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="space-y-1">
+                  <div class="flex justify-between text-[11px]">
+                    <span class="text-zinc-500">Posición:</span>
+                    <span id="planeXPosLabel" class="font-mono text-zinc-300">Sobre la Meseta</span>
+                  </div>
+                  <input id="planeXSlider" type="range" min="50" max="750" value="380" class="w-full accent-zinc-200 cursor-pointer">
+                </div>
+                <div class="space-y-1">
+                  <div class="flex justify-between text-[11px]">
+                    <span class="text-zinc-500">Altitud MSL:</span>
+                    <span id="planeMslSliderLabel" class="font-mono text-zinc-300 tabular-nums">2,500 m</span>
+                  </div>
+                  <input id="planeMslSlider" type="range" min="400" max="3800" step="20" value="2500" class="w-full accent-zinc-200 cursor-pointer">
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-1 text-[11px] font-mono">
+                <button class="flight-preset-btn px-2.5 py-1 rounded border bg-zinc-950 border-zinc-800 text-zinc-500 hover:text-zinc-200 transition" data-x="120" data-msl="1800">Océano</button>
+                <button class="flight-preset-btn px-2.5 py-1 rounded border bg-zinc-950 border-zinc-800 text-zinc-500 hover:text-zinc-200 transition" data-x="480" data-msl="2450">Rasante cumbre</button>
+                <button class="flight-preset-btn px-2.5 py-1 rounded border bg-zinc-950 border-zinc-800 text-zinc-500 hover:text-zinc-200 transition" data-x="700" data-msl="1200">Pista aterrizaje</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4">
+          <div class="mini-card rounded-xl p-4 text-xs text-zinc-500 space-y-2.5 leading-relaxed">
+            <div class="text-sm font-medium text-zinc-200">Definiciones críticas</div>
+            <div><span class="text-zinc-300 font-medium">Altitud (MSL):</span> Distancia desde el nivel medio del mar. Altímetro barométrico (QNH).</div>
+            <div><span class="text-zinc-300 font-medium">Altura (AGL):</span> Distancia real al terreno inmediato. Radioaltímetro.</div>
+            <div class="pt-2 border-t border-zinc-800/50 text-zinc-600">Confundir ambas causa accidentes CFIT (impacto contra terreno).</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="flujo-laminar" class="scroll-mt-16">
+      <div class="mb-5 pb-3 border-b border-zinc-800/60 flex items-baseline justify-between">
+        <div>
+          <span class="text-[10px] font-mono text-zinc-600 uppercase tracking-widest block mb-1">05 · Dinámica Continua</span>
+          <h2 class="text-lg font-semibold text-zinc-100">Flujo Laminar vs. Turbulento</h2>
+        </div>
+        <span class="text-[11px] font-mono text-zinc-600">Re = (&rho;&middot;v&middot;D) / &mu;</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-8">
+          <div class="mini-card rounded-xl p-4">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center p-0.5 bg-zinc-900 rounded-lg border border-zinc-800 text-[11px] font-mono">
+                <button id="laminarModeTunnelBtn" class="px-2.5 py-1 rounded-md bg-zinc-200 text-zinc-950 font-medium transition">Túnel</button>
+                <button id="laminarModeJetBtn" class="px-2.5 py-1 rounded-md text-zinc-500 hover:text-zinc-200 transition">Chorro</button>
+              </div>
+              <span id="reynoldsRegimeBadge" class="text-[11px] font-mono text-zinc-500 tabular-nums">Laminar puro</span>
+            </div>
+
+            <div class="relative w-full aspect-[16/9] min-h-[260px] bg-zinc-950 rounded-lg border border-zinc-800/60 overflow-hidden">
+              <canvas id="laminarCanvas" width="800" height="420" class="w-full h-full object-cover"></canvas>
+              <div class="absolute top-3 left-3 bg-zinc-900/90 px-2.5 py-1.5 rounded-lg border border-zinc-800 font-mono text-[11px] space-y-1">
+                <div class="flex gap-3 justify-between"><span class="text-zinc-600">Reynolds</span><span id="hudReynoldsNumber" class="text-zinc-300 tabular-nums">Re = 1200</span></div>
+                <div class="flex gap-3 justify-between"><span class="text-zinc-600">Viscosidad</span><span id="hudFluidViscosity" class="text-zinc-300 tabular-nums">1.0 mPa·s</span></div>
+                <div class="flex gap-3 justify-between"><span class="text-zinc-600">Arrastre Cd</span><span id="hudDragCoeff" class="text-zinc-500 tabular-nums">0.42</span></div>
+              </div>
+              <div id="touchJetBtnContainer" class="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 hidden">
+                <button id="touchJetBtn" class="px-4 py-1.5 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs transition active:scale-95">Tocar el chorro</button>
+              </div>
+            </div>
+
+            <div class="mt-3 pt-3 border-t border-zinc-800/50 space-y-3">
+              <div class="space-y-1">
+                <div class="flex justify-between text-[11px]">
+                  <span class="text-zinc-500">Número de Reynolds:</span>
+                  <span id="reynoldsSliderLabel" class="font-mono text-zinc-300 tabular-nums">Re = 1200</span>
+                </div>
+                <input id="reynoldsSlider" type="range" min="100" max="7500" step="50" value="1200" class="w-full accent-zinc-200 cursor-pointer">
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap gap-1 text-[11px] font-mono">
+                  <button class="fluid-btn px-2.5 py-1 rounded border bg-zinc-900 border-zinc-700 text-zinc-200 transition" data-visc="1.0" data-name="Agua Dulce">Agua</button>
+                  <button class="fluid-btn px-2.5 py-1 rounded border bg-zinc-950 border-zinc-800 text-zinc-500 hover:text-zinc-200 transition" data-visc="80.0" data-name="Aceite Motor">Aceite</button>
+                  <button class="fluid-btn px-2.5 py-1 rounded border bg-zinc-950 border-zinc-800 text-zinc-500 hover:text-zinc-200 transition" data-visc="950.0" data-name="Glicerina / Miel">Glicerina</button>
+                  <button class="fluid-btn px-2.5 py-1 rounded border bg-zinc-950 border-zinc-800 text-zinc-500 hover:text-zinc-200 transition" data-visc="0.018" data-name="Aire">Aire</button>
+                </div>
+                <button id="injectDyeBtn" class="px-3 py-1 rounded border border-zinc-800 bg-zinc-900 hover:bg-zinc-800 text-zinc-400 text-[11px] font-mono transition">Inyectar tinte</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4">
+          <div class="mini-card rounded-xl p-4 text-xs text-zinc-500 space-y-2.5 leading-relaxed">
+            <div class="text-sm font-medium text-zinc-200">Láminas vs. Vórtices</div>
+            <p>En régimen <span class="text-zinc-300">laminar (Re &lt; 2,300)</span>, las capas se deslizan ordenadamente sin mezcla transversal.</p>
+            <p>Al superar <span class="text-zinc-300">Re &gt; 4,000</span>, la inercia vence a la viscosidad, formando remolinos caóticos (Calle de Von Kármán).</p>
+            <div class="pt-2 border-t border-zinc-800/50 font-mono text-[11px] text-zinc-600">Stokes reversible a Re &ll; 1.</div>
+          </div>
+        </div>
+      </div>
+    </section>
 
   </main>
-  <footer class="border-t border-slate-800/80 bg-[#0f1219] py-6 text-center text-xs text-slate-500">
-    <p>Motor 4T ? Simulaci?n educativa del ciclo Otto con HTML5 Canvas.</p>
+
+  <footer class="border-t border-zinc-800/40 py-6 text-[11px] font-mono text-zinc-700">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex items-center justify-between">
+      <span>Física Interactiva</span>
+      <a href="#hero" class="hover:text-zinc-400 transition">&uarr; arriba</a>
+    </div>
   </footer>
+
+  <!-- ================= JAVASCRIPT SIMULATIONS ================= -->
   <script>
-    /* 1. MOTOR A PISTÓN DE 4 TIEMPOS SIMULATION (HIGH QUALITY, ZERO JITTER)     */
+    /* ========================================================================= */
+    /* MOBILE NAVIGATION TOGGLE                                                  */
+    /* ========================================================================= */
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    if (mobileMenuBtn && mobileMenu) {
+      mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+      mobileMenu.querySelectorAll('a').forEach(l => l.addEventListener('click', () => mobileMenu.classList.add('hidden')));
+    }
 
     /* ========================================================================= */
-
+    /* 1. MOTOR A PISTÓN DE 4 TIEMPOS (MINIMALIST & ZERO JITTER)                 */
+    /* ========================================================================= */
     (function initEngine() {
-
       const canvas = document.getElementById('engineCanvas');
-
       if (!canvas) return;
-
       const ctx = canvas.getContext('2d');
 
-
-
       let isPlaying = true;
-
-      let crankDeg = 0; // 0 to 720 degrees
-
-      let rpm = 50;
-
+      let crankDeg = 0;
+      let rpm = 700;
       let lastTime = performance.now();
 
-
-
-      // UI References
-
       const strokeBadge = document.getElementById('strokeBadge');
-
       const crankAngleDisplay = document.getElementById('crankAngleDisplay');
-
       const scrubber = document.getElementById('engineCycleScrubber');
-
       const playPauseBtn = document.getElementById('enginePlayPauseBtn');
-
       const playText = document.getElementById('enginePlayText');
-
       const speedSlider = document.getElementById('engineSpeedSlider');
-
       const rpmLabel = document.getElementById('engineRpmLabel');
-
       const slowMoBtn = document.getElementById('engineSlowMoBtn');
-
       const resetBtn = document.getElementById('engineResetBtn');
-
       const stepBtn = document.getElementById('engineStepBtn');
-
       const sparkFlashOverlay = document.getElementById('sparkFlashOverlay');
-
-
-
+      
       const stageInfoCard = document.getElementById('stageInfoCard');
-
       const stageCardStepNumber = document.getElementById('stageCardStepNumber');
-
       const stageCardAngleSpan = document.getElementById('stageCardAngleSpan');
-
       const stageCardTitle = document.getElementById('stageCardTitle');
-
       const stageCardDescription = document.getElementById('stageCardDescription');
-
       const valvulaAdmisionStatus = document.getElementById('valvulaAdmisionStatus');
-
       const valvulaEscapeStatus = document.getElementById('valvulaEscapeStatus');
-
       const pistonMotionStatus = document.getElementById('pistonMotionStatus');
-
       const chamberPressureStatus = document.getElementById('chamberPressureStatus');
 
-
-
-      // Geometry & Kinematics
-
-      const cx = 250;      // Crank center X
-
-      const cy = 390;      // Crank center Y
-
-      const crankR = 54;   // Crank radius
-
-      const conrodL = 170; // Connecting rod length
-
-      const pistonW = 126; // Piston width
-
-      const pistonH = 72;  // Piston height
-
-      const cylinderTopY = 115; // Cylinder head top
-
-
-
-      // Particles for fuel mist and combustion embers
+      const cx = 250;
+      const cy = 390;
+      const crankR = 54;
+      const conrodL = 170;
+      const pistonW = 126;
+      const pistonH = 72;
+      const cylinderTopY = 115;
 
       const mistParticles = [];
-
       const emberParticles = [];
 
-
-
       function getStageData(deg) {
-
         const normDeg = ((deg % 720) + 720) % 720;
-
         if (normDeg < 180) {
-
           return {
-
             stage: 1,
-
             name: "1. Admisión",
-
-            colorClass: "bg-blue-500",
-
-            borderClass: "border-l-blue-500",
-
+            borderClass: "border-l-sky-500",
             stepText: "ETAPA 1 DE 4",
-
-            angleSpan: "0° a 180° del cigüeñal",
-
+            angleSpan: "0° a 180°",
             title: "Admisión: Llenado del Cilindro",
-
-            desc: "El pistón desciende desde el Punto Muerto Superior (PMS) hasta el Punto Muerto Inferior (PMI). La válvula de admisión se abre empujada por el árbol de levas, creando un vacío relativo que succiona la mezcla fresca de aire atomizado y gasolina hacia la cámara.",
-
+            desc: "El pistón desciende desde el Punto Muerto Superior (PMS) hasta el Punto Muerto Inferior (PMI). La válvula de admisión se abre empujada por el árbol de levas, creando un vacío relativo que succiona la mezcla de aire atomizado y combustible hacia la cámara.",
             valvAdm: "ABIERTA",
-
             valvAdmColor: "text-emerald-400",
-
             valvEsc: "CERRADA",
-
-            valvEscColor: "text-rose-400",
-
+            valvEscColor: "text-zinc-500",
             motion: "Baja (PMS \u2192 PMI)",
-
             pressure: "Depresión (~0.8 bar)"
-
           };
-
         } else if (normDeg < 360) {
-
           return {
-
             stage: 2,
-
             name: "2. Compresión",
-
-            colorClass: "bg-amber-500",
-
             borderClass: "border-l-amber-500",
-
             stepText: "ETAPA 2 DE 4",
-
-            angleSpan: "180° a 360° del cigüeñal",
-
+            angleSpan: "180° a 360°",
             title: "Compresión: Elevando la Presión",
-
             desc: "Ambas válvulas permanecen herméticamente cerradas. El pistón asciende impulsado por la inercia del volante motor, reduciendo el volumen de la mezcla entre 8 y 12 veces, aumentando drásticamente la presión y la temperatura.",
-
             valvAdm: "CERRADA",
-
-            valvAdmColor: "text-rose-400",
-
+            valvAdmColor: "text-zinc-500",
             valvEsc: "CERRADA",
-
-            valvEscColor: "text-rose-400",
-
+            valvEscColor: "text-zinc-500",
             motion: "Sube (PMI \u2192 PMS)",
-
             pressure: "Alta (~12 a 16 bar)"
-
           };
-
         } else if (normDeg < 540) {
-
           return {
-
             stage: 3,
-
             name: "3. Explosión",
-
-            colorClass: "bg-orange-500",
-
             borderClass: "border-l-orange-500",
-
-            stepText: "ETAPA 3 DE 4 (¡TRABAJO ÚTIL!)",
-
-            angleSpan: "360° a 540° del cigüeñal",
-
+            stepText: "ETAPA 3 DE 4 (TRABAJO ÚTIL)",
+            angleSpan: "360° a 540°",
             title: "Explosión: Expansión y Potencia",
-
             desc: "Al llegar el pistón al PMS, la bujía genera un arco eléctrico de 25,000 V. La mezcla se inflama instantáneamente; la violenta expansión térmica genera un pico de presión enorme que empuja el pistón hacia abajo con gran fuerza.",
-
             valvAdm: "CERRADA",
-
-            valvAdmColor: "text-rose-400",
-
+            valvAdmColor: "text-zinc-500",
             valvEsc: "CERRADA",
-
-            valvEscColor: "text-rose-400",
-
+            valvEscColor: "text-zinc-500",
             motion: "Empujado (PMS \u2192 PMI)",
-
             pressure: "Pico Máximo (~50 bar)"
-
           };
-
         } else {
-
           return {
-
             stage: 4,
-
             name: "4. Escape",
-
-            colorClass: "bg-slate-500",
-
-            borderClass: "border-l-slate-500",
-
+            borderClass: "border-l-zinc-500",
             stepText: "ETAPA 4 DE 4",
-
-            angleSpan: "540° a 720° del cigüeñal",
-
+            angleSpan: "540° a 720°",
             title: "Escape: Expulsión de Gases",
-
             desc: "La válvula de escape se abre. El pistón vuelve a subir por inercia desalojando los gases quemados hacia el colector y silenciador, dejando el cilindro despejado y listo para un nuevo ciclo de admisión.",
-
             valvAdm: "CERRADA",
-
-            valvAdmColor: "text-rose-400",
-
+            valvAdmColor: "text-zinc-500",
             valvEsc: "ABIERTA",
-
             valvEscColor: "text-emerald-400",
-
             motion: "Sube (PMI \u2192 PMS)",
-
             pressure: "Baja (~1.2 bar)"
-
           };
-
         }
-
       }
-
-
 
       let currentStageId = -1;
 
-
-
       function updateUI(deg) {
-
         const normDeg = ((deg % 720) + 720) % 720;
-
         const data = getStageData(normDeg);
 
-
-
-        // Fixed-width formatting prevents ANY jitter
-
         const degStr = Math.round(normDeg).toString().padStart(3, '0');
-
         crankAngleDisplay.textContent = `Cigüeñal: ${degStr}°`;
-
         scrubber.value = Math.round(normDeg);
 
-
-
         if (currentStageId !== data.stage) {
-
           currentStageId = data.stage;
-
-          strokeBadge.className = `w-32 py-1 rounded-full text-xs font-bold uppercase tracking-wide ${data.colorClass} text-white shadow-md text-center inline-block`;
-
           strokeBadge.textContent = data.name;
 
-
-
-          stageInfoCard.className = `glass-card rounded-2xl p-5 border-l-4 ${data.borderClass} transition-colors min-h-[300px] flex flex-col justify-between`;
-
+          stageInfoCard.className = `mini-card rounded-xl p-4 sm:p-5 border-l-2 ${data.borderClass} transition-colors min-h-[300px] flex flex-col justify-between`;
           stageCardStepNumber.textContent = data.stepText;
-
           stageCardAngleSpan.textContent = data.angleSpan;
-
           stageCardTitle.textContent = data.title;
-
           stageCardDescription.textContent = data.desc;
-
           valvulaAdmisionStatus.textContent = data.valvAdm;
-
-          valvulaAdmisionStatus.className = `font-bold ${data.valvAdmColor} text-[11px]`;
-
+          valvulaAdmisionStatus.className = `font-medium ${data.valvAdmColor} text-[11px]`;
           valvulaEscapeStatus.textContent = data.valvEsc;
-
-          valvulaEscapeStatus.className = `font-bold ${data.valvEscColor} text-[11px]`;
-
+          valvulaEscapeStatus.className = `font-medium ${data.valvEscColor} text-[11px]`;
           pistonMotionStatus.textContent = data.motion;
-
           chamberPressureStatus.textContent = data.pressure;
-
         }
-
       }
 
-
-
       function drawEngine(deg) {
-
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-
-
         const rad = (deg * Math.PI) / 180;
-
         const normDeg = ((deg % 720) + 720) % 720;
 
-
-
-        // Kinematics:
-
-        // Crankpin rotates around (cx, cy)
-
         const crankPinX = cx + crankR * Math.sin(rad);
-
         const crankPinY = cy - crankR * Math.cos(rad);
 
-
-
-        // Piston wrist pin stays on X = cx
-
         const dx = crankPinX - cx;
-
         const wristPinY = crankPinY - Math.sqrt(Math.max(0, conrodL * conrodL - dx * dx));
-
         const pistonTopY = wristPinY - 28;
-
-
-
-        // Camshaft angle = crankDeg / 2 (1 cam rotation per 2 crank rotations)
 
         const camRad = rad / 2;
 
-
-
-        // Valve lift curves (0 to 15 pixels)
-
         let intakeLift = 0;
-
         let exhaustLift = 0;
-
         if (normDeg >= 0 && normDeg <= 180) {
-
           intakeLift = Math.sin((normDeg / 180) * Math.PI) * 15;
-
         }
-
         if (normDeg >= 540 && normDeg <= 720) {
-
           exhaustLift = Math.sin(((normDeg - 540) / 180) * Math.PI) * 15;
-
         }
 
-
-
-        // ================= 1. CYLINDER BORE INTERIOR & HONING MARKS =================
-
-        ctx.fillStyle = '#0a0f1d';
-
+        // Cylinder bore interior
+        ctx.fillStyle = '#0c0c0e';
         ctx.fillRect(cx - pistonW / 2, cylinderTopY, pistonW, cy - cylinderTopY);
 
-
-
-        // Cylinder wall cross-hatch honing pattern
-
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
-
+        // Honing marks
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
         ctx.lineWidth = 1;
-
-        for (let hy = cylinderTopY; hy < cy - 40; hy += 12) {
-
+        for (let hy = cylinderTopY; hy < cy - 40; hy += 14) {
           ctx.beginPath();
-
           ctx.moveTo(cx - pistonW / 2, hy);
-
           ctx.lineTo(cx + pistonW / 2, hy + 24);
-
           ctx.moveTo(cx + pistonW / 2, hy);
-
           ctx.lineTo(cx - pistonW / 2, hy + 24);
-
           ctx.stroke();
-
         }
 
-
-
-        // ================= 2. GAS DYNAMICS IN COMBUSTION CHAMBER =================
-
+        // Chamber gas fill
         const chamberH = Math.max(12, pistonTopY - cylinderTopY);
-
         let gasGrad = ctx.createLinearGradient(0, cylinderTopY, 0, pistonTopY);
 
-
-
         if (normDeg < 180) {
-
-          // Intake: Cool fresh cyan fuel mist
-
-          gasGrad.addColorStop(0, 'rgba(56, 189, 248, 0.55)');
-
-          gasGrad.addColorStop(1, 'rgba(56, 189, 248, 0.15)');
-
+          gasGrad.addColorStop(0, 'rgba(56, 189, 248, 0.35)');
+          gasGrad.addColorStop(1, 'rgba(56, 189, 248, 0.08)');
         } else if (normDeg < 355) {
-
-          // Compression: Warming amber gas
-
           const t = (normDeg - 180) / 175;
-
-          gasGrad.addColorStop(0, `rgba(251, 191, 36, ${0.35 + t * 0.45})`);
-
-          gasGrad.addColorStop(1, `rgba(245, 158, 11, ${0.2 + t * 0.4})`);
-
+          gasGrad.addColorStop(0, `rgba(245, 158, 11, ${0.25 + t * 0.35})`);
+          gasGrad.addColorStop(1, `rgba(217, 119, 6, ${0.1 + t * 0.3})`);
         } else if (normDeg >= 355 && normDeg <= 440) {
-
-          // Explosion: Brilliant fiery core with expanding flame front
-
-          gasGrad.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
-
-          gasGrad.addColorStop(0.25, 'rgba(250, 204, 21, 0.95)');
-
-          gasGrad.addColorStop(0.6, 'rgba(249, 115, 22, 0.85)');
-
-          gasGrad.addColorStop(1, 'rgba(220, 38, 38, 0.65)');
-
+          gasGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+          gasGrad.addColorStop(0.3, 'rgba(251, 191, 36, 0.85)');
+          gasGrad.addColorStop(0.7, 'rgba(234, 88, 12, 0.7)');
+          gasGrad.addColorStop(1, 'rgba(185, 28, 28, 0.5)');
         } else if (normDeg < 540) {
-
-          // Power stroke expansion: Deep orange cooling gas
-
-          gasGrad.addColorStop(0, 'rgba(234, 88, 12, 0.55)');
-
-          gasGrad.addColorStop(1, 'rgba(154, 52, 18, 0.25)');
-
+          gasGrad.addColorStop(0, 'rgba(234, 88, 12, 0.4)');
+          gasGrad.addColorStop(1, 'rgba(120, 53, 15, 0.15)');
         } else {
-
-          // Exhaust: Smoky gray plume
-
-          gasGrad.addColorStop(0, 'rgba(148, 163, 184, 0.45)');
-
-          gasGrad.addColorStop(1, 'rgba(71, 85, 105, 0.2)');
-
+          gasGrad.addColorStop(0, 'rgba(113, 113, 122, 0.35)');
+          gasGrad.addColorStop(1, 'rgba(63, 63, 70, 0.15)');
         }
-
-
 
         ctx.fillStyle = gasGrad;
-
         ctx.fillRect(cx - pistonW / 2 + 1, cylinderTopY, pistonW - 2, chamberH);
 
-
-
-        // ================= 3. INTAKE & EXHAUST MANIFOLD RUNNERS =================
-
-        // Intake Runner (Left, with air filter / injector)
-
-        ctx.fillStyle = '#1e293b';
-
+        // Runners
+        ctx.fillStyle = '#18181b';
         ctx.beginPath();
-
         ctx.moveTo(cx - 95, 55);
-
         ctx.lineTo(cx - 36, 55);
-
         ctx.lineTo(cx - 36, cylinderTopY);
-
         ctx.lineTo(cx - 56, cylinderTopY);
-
         ctx.lineTo(cx - 95, 92);
-
         ctx.closePath();
-
         ctx.fill();
-
-        ctx.strokeStyle = '#38bdf8';
-
+        ctx.strokeStyle = '#27272a';
         ctx.lineWidth = 1.5;
-
         ctx.stroke();
 
-
-
-        // Exhaust Runner (Right, header pipe)
-
-        ctx.fillStyle = '#1e293b';
-
+        ctx.fillStyle = '#18181b';
         ctx.beginPath();
-
         ctx.moveTo(cx + 95, 55);
-
         ctx.lineTo(cx + 36, 55);
-
         ctx.lineTo(cx + 36, cylinderTopY);
-
         ctx.lineTo(cx + 56, cylinderTopY);
-
         ctx.lineTo(cx + 95, 92);
-
         ctx.closePath();
-
         ctx.fill();
-
-        ctx.strokeStyle = '#94a3b8';
-
+        ctx.strokeStyle = '#27272a';
         ctx.lineWidth = 1.5;
-
         ctx.stroke();
 
-
-
-        // Fuel Injector Nozzle on left runner
-
-        ctx.fillStyle = '#64748b';
-
-        ctx.fillRect(cx - 82, 42, 14, 22);
-
+        // Injector
+        ctx.fillStyle = '#3f3f46';
+        ctx.fillRect(cx - 82, 44, 12, 20);
         ctx.fillStyle = '#38bdf8';
-
-        ctx.fillRect(cx - 78, 64, 6, 6);
-
-
-
-        // If intake valve open: emit mist particles
+        ctx.fillRect(cx - 78, 64, 4, 4);
 
         if (intakeLift > 2) {
-
           for (let m = 0; m < 2; m++) {
-
             mistParticles.push({
-
-              x: cx - 46 + (Math.random() * 12 - 6),
-
+              x: cx - 46 + (Math.random() * 10 - 5),
               y: cylinderTopY + 4,
-
-              vx: (Math.random() - 0.2) * 2,
-
-              vy: Math.random() * 4 + 2,
-
+              vx: (Math.random() - 0.2) * 1.8,
+              vy: Math.random() * 3.5 + 2,
               life: 1.0
-
             });
-
           }
-
         }
-
-
-
-        // Render mist particles
 
         for (let i = mistParticles.length - 1; i >= 0; i--) {
-
           const pt = mistParticles[i];
-
           pt.x += pt.vx;
-
           pt.y += pt.vy;
-
           pt.life -= 0.04;
-
           if (pt.life <= 0 || pt.y >= pistonTopY) {
-
             mistParticles.splice(i, 1);
-
             continue;
-
           }
-
-          ctx.fillStyle = `rgba(56, 189, 248, ${pt.life * 0.7})`;
-
+          ctx.fillStyle = `rgba(56, 189, 248, ${pt.life * 0.6})`;
           ctx.beginPath();
-
-          ctx.arc(pt.x, pt.y, 2.5 * pt.life, 0, Math.PI * 2);
-
+          ctx.arc(pt.x, pt.y, 2 * pt.life, 0, Math.PI * 2);
           ctx.fill();
-
         }
 
-
-
-        // ================= 4. OVERHEAD CAMSHAFT & SPRINGS =================
-
+        // Camshaft
         const inVx = cx - 46;
-
         const exVx = cx + 46;
-
         const camY = 32;
 
-
-
-        // Rotating camshaft lobes (spinning at half crank speed)
-
-        // Intake cam lobe
-
         ctx.save();
-
         ctx.translate(inVx, camY);
-
         ctx.rotate(camRad);
-
-        ctx.fillStyle = '#94a3b8';
-
+        ctx.fillStyle = '#52525b';
         ctx.beginPath();
-
-        ctx.arc(0, 0, 11, 0, Math.PI * 2);
-
+        ctx.arc(0, 0, 10, 0, Math.PI * 2);
         ctx.fill();
-
-        // Cam lobe nose
-
-        ctx.fillStyle = '#cbd5e1';
-
+        ctx.fillStyle = '#71717a';
         ctx.beginPath();
-
-        ctx.moveTo(-10, 0);
-
-        ctx.lineTo(0, 18);
-
-        ctx.lineTo(10, 0);
-
+        ctx.moveTo(-9, 0);
+        ctx.lineTo(0, 16);
+        ctx.lineTo(9, 0);
         ctx.closePath();
-
         ctx.fill();
-
         ctx.restore();
-
-
-
-        // Exhaust cam lobe
 
         ctx.save();
-
         ctx.translate(exVx, camY);
-
         ctx.rotate(camRad + Math.PI / 2);
-
-        ctx.fillStyle = '#94a3b8';
-
+        ctx.fillStyle = '#52525b';
         ctx.beginPath();
-
-        ctx.arc(0, 0, 11, 0, Math.PI * 2);
-
+        ctx.arc(0, 0, 10, 0, Math.PI * 2);
         ctx.fill();
-
-        // Cam lobe nose
-
-        ctx.fillStyle = '#cbd5e1';
-
+        ctx.fillStyle = '#71717a';
         ctx.beginPath();
-
-        ctx.moveTo(-10, 0);
-
-        ctx.lineTo(0, 18);
-
-        ctx.lineTo(10, 0);
-
+        ctx.moveTo(-9, 0);
+        ctx.lineTo(0, 16);
+        ctx.lineTo(9, 0);
         ctx.closePath();
-
         ctx.fill();
-
         ctx.restore();
 
-
-
-        // VALVES WITH HELICAL SPRINGS
-
-        // Intake Valve
-
+        // Valves & springs
         const inVy = cylinderTopY + intakeLift;
-
-        ctx.strokeStyle = '#cbd5e1';
-
-        ctx.lineWidth = 4;
-
+        ctx.strokeStyle = '#a1a1aa';
+        ctx.lineWidth = 3.5;
         ctx.beginPath();
-
         ctx.moveTo(inVx, camY + 12);
-
         ctx.lineTo(inVx, inVy);
-
         ctx.stroke();
 
-
-
-        // Helical spring around intake valve stem
-
-        ctx.strokeStyle = '#64748b';
-
-        ctx.lineWidth = 2;
-
-        ctx.beginPath();
-
-        const springTopY = camY + 20;
-
-        const springBottomY = cylinderTopY - 10;
-
-        const springLoops = 5;
-
-        const loopH = (springBottomY - springTopY) / springLoops;
-
-        for (let s = 0; s < springLoops; s++) {
-
-          const sy = springTopY + s * loopH;
-
-          ctx.moveTo(inVx - 7, sy);
-
-          ctx.lineTo(inVx + 7, sy + loopH * 0.5);
-
-          ctx.lineTo(inVx - 7, sy + loopH);
-
-        }
-
-        ctx.stroke();
-
-
-
-        // Intake valve disk
-
-        ctx.fillStyle = intakeLift > 2 ? '#38bdf8' : '#e2e8f0';
-
-        ctx.beginPath();
-
-        ctx.ellipse(inVx, inVy, 15, 5, 0, 0, Math.PI * 2);
-
-        ctx.fill();
-
-        ctx.strokeStyle = '#94a3b8';
-
+        ctx.strokeStyle = '#52525b';
         ctx.lineWidth = 1.5;
-
+        ctx.beginPath();
+        const springTopY = camY + 20;
+        const springBottomY = cylinderTopY - 10;
+        const loops = 5;
+        const loopH = (springBottomY - springTopY) / loops;
+        for (let s = 0; s < loops; s++) {
+          const sy = springTopY + s * loopH;
+          ctx.moveTo(inVx - 6, sy);
+          ctx.lineTo(inVx + 6, sy + loopH * 0.5);
+          ctx.lineTo(inVx - 6, sy + loopH);
+        }
         ctx.stroke();
 
-
-
-        // Exhaust Valve
+        ctx.fillStyle = intakeLift > 2 ? '#38bdf8' : '#e4e4e7';
+        ctx.beginPath();
+        ctx.ellipse(inVx, inVy, 15, 4.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#71717a';
+        ctx.lineWidth = 1;
+        ctx.stroke();
 
         const exVy = cylinderTopY + exhaustLift;
-
-        ctx.strokeStyle = '#cbd5e1';
-
-        ctx.lineWidth = 4;
-
+        ctx.strokeStyle = '#a1a1aa';
+        ctx.lineWidth = 3.5;
         ctx.beginPath();
-
         ctx.moveTo(exVx, camY + 12);
-
         ctx.lineTo(exVx, exVy);
-
         ctx.stroke();
 
-
-
-        // Helical spring around exhaust valve stem
-
-        ctx.strokeStyle = '#64748b';
-
-        ctx.lineWidth = 2;
-
-        ctx.beginPath();
-
-        for (let s = 0; s < springLoops; s++) {
-
-          const sy = springTopY + s * loopH;
-
-          ctx.moveTo(exVx - 7, sy);
-
-          ctx.lineTo(exVx + 7, sy + loopH * 0.5);
-
-          ctx.lineTo(exVx - 7, sy + loopH);
-
-        }
-
-        ctx.stroke();
-
-
-
-        // Exhaust valve disk
-
-        ctx.fillStyle = exhaustLift > 2 ? '#f97316' : '#e2e8f0';
-
-        ctx.beginPath();
-
-        ctx.ellipse(exVx, exVy, 15, 5, 0, 0, Math.PI * 2);
-
-        ctx.fill();
-
-        ctx.strokeStyle = '#94a3b8';
-
+        ctx.strokeStyle = '#52525b';
         ctx.lineWidth = 1.5;
-
+        ctx.beginPath();
+        for (let s = 0; s < loops; s++) {
+          const sy = springTopY + s * loopH;
+          ctx.moveTo(exVx - 6, sy);
+          ctx.lineTo(exVx + 6, sy + loopH * 0.5);
+          ctx.lineTo(exVx - 6, sy + loopH);
+        }
         ctx.stroke();
 
-
-
-        // ================= 5. SPARK PLUG & SPARK EVENT =================
-
-        // White ceramic insulator
-
-        ctx.fillStyle = '#f8fafc';
-
-        ctx.fillRect(cx - 7, cylinderTopY - 45, 14, 28);
-
-        ctx.fillStyle = '#64748b';
-
-        ctx.fillRect(cx - 9, cylinderTopY - 17, 18, 17);
-
-
-
-        // Plug electrodes
-
-        ctx.strokeStyle = '#e2e8f0';
-
-        ctx.lineWidth = 2.5;
-
+        ctx.fillStyle = exhaustLift > 2 ? '#f97316' : '#e4e4e7';
         ctx.beginPath();
+        ctx.ellipse(exVx, exVy, 15, 4.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#71717a';
+        ctx.lineWidth = 1;
+        ctx.stroke();
 
+        // Spark plug
+        ctx.fillStyle = '#fafafa';
+        ctx.fillRect(cx - 6, cylinderTopY - 42, 12, 26);
+        ctx.fillStyle = '#52525b';
+        ctx.fillRect(cx - 8, cylinderTopY - 16, 16, 16);
+
+        ctx.strokeStyle = '#d4d4d8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
         ctx.moveTo(cx, cylinderTopY);
-
-        ctx.lineTo(cx, cylinderTopY + 8);
-
+        ctx.lineTo(cx, cylinderTopY + 7);
         ctx.stroke();
-
         ctx.beginPath();
-
-        ctx.moveTo(cx - 6, cylinderTopY);
-
-        ctx.lineTo(cx - 6, cylinderTopY + 11);
-
-        ctx.lineTo(cx, cylinderTopY + 11);
-
+        ctx.moveTo(cx - 5, cylinderTopY);
+        ctx.lineTo(cx - 5, cylinderTopY + 10);
+        ctx.lineTo(cx, cylinderTopY + 10);
         ctx.stroke();
-
-
-
-        // ELECTRIC SPARK AT 360° (PMS Ignition)
 
         if (normDeg >= 356 && normDeg <= 372) {
-
           ctx.strokeStyle = '#67e8f9';
-
           ctx.shadowColor = '#38bdf8';
-
-          ctx.shadowBlur = 18;
-
-          ctx.lineWidth = 3;
-
+          ctx.shadowBlur = 12;
+          ctx.lineWidth = 2.5;
           ctx.beginPath();
-
-          ctx.moveTo(cx, cylinderTopY + 8);
-
-          ctx.lineTo(cx + (Math.random() * 6 - 3), cylinderTopY + 9.5);
-
-          ctx.lineTo(cx, cylinderTopY + 11);
-
+          ctx.moveTo(cx, cylinderTopY + 7);
+          ctx.lineTo(cx + (Math.random() * 4 - 2), cylinderTopY + 8.5);
+          ctx.lineTo(cx, cylinderTopY + 10);
           ctx.stroke();
+          ctx.shadowBlur = 0;
 
-          ctx.shadowBlur = 0; // Reset
-
-
-
-          // Embers
-
-          for (let p = 0; p < 4; p++) {
-
+          for (let p = 0; p < 3; p++) {
             emberParticles.push({
-
-              x: cx + (Math.random() * 30 - 15),
-
-              y: cylinderTopY + 12 + Math.random() * 10,
-
-              vx: (Math.random() - 0.5) * 5,
-
-              vy: Math.random() * 4 + 1,
-
+              x: cx + (Math.random() * 24 - 12),
+              y: cylinderTopY + 12 + Math.random() * 8,
+              vx: (Math.random() - 0.5) * 4,
+              vy: Math.random() * 3 + 1,
               life: 1.0
-
             });
-
           }
-
         }
-
-
-
-        // Render embers
 
         for (let i = emberParticles.length - 1; i >= 0; i--) {
-
           const pt = emberParticles[i];
-
           pt.x += pt.vx;
-
           pt.y += pt.vy;
-
           pt.life -= 0.05;
-
           if (pt.life <= 0 || pt.y >= pistonTopY) {
-
             emberParticles.splice(i, 1);
-
             continue;
-
           }
-
           ctx.fillStyle = pt.life > 0.5 ? '#facc15' : '#f97316';
-
           ctx.beginPath();
-
-          ctx.arc(pt.x, pt.y, 3 * pt.life, 0, Math.PI * 2);
-
+          ctx.arc(pt.x, pt.y, 2.5 * pt.life, 0, Math.PI * 2);
           ctx.fill();
-
         }
 
-
-
-        // ================= 6. CYLINDER WALLS & COOLING FINS =================
-
-        const wallT = 14;
-
-        ctx.fillStyle = '#334155';
-
+        // Cylinder walls
+        const wallT = 12;
+        ctx.fillStyle = '#27272a';
         ctx.fillRect(cx - pistonW / 2 - wallT, cylinderTopY, wallT, 240);
-
         ctx.fillRect(cx + pistonW / 2, cylinderTopY, wallT, 240);
 
-
-
-        // Exterior cooling fins
-
-        ctx.fillStyle = '#475569';
-
+        ctx.fillStyle = '#3f3f46';
         for (let fy = cylinderTopY + 15; fy < cylinderTopY + 225; fy += 20) {
-
-          ctx.fillRect(cx - pistonW / 2 - wallT - 14, fy, 14, 5);
-
-          ctx.fillRect(cx + pistonW / 2 + wallT, fy, 14, 5);
-
+          ctx.fillRect(cx - pistonW / 2 - wallT - 10, fy, 10, 4);
+          ctx.fillRect(cx + pistonW / 2 + wallT, fy, 10, 4);
         }
 
-
-
-        // ================= 7. CRANKCASE & CRANKSHAFT =================
-
-        ctx.fillStyle = '#0f172a';
-
+        // Crankcase
+        ctx.fillStyle = '#09090b';
         ctx.beginPath();
-
-        ctx.arc(cx, cy, crankR + 28, 0, Math.PI * 2);
-
+        ctx.arc(cx, cy, crankR + 26, 0, Math.PI * 2);
         ctx.fill();
-
-        ctx.strokeStyle = '#1e293b';
-
-        ctx.lineWidth = 3;
-
-        ctx.stroke();
-
-
-
-        // Crankshaft counterweight (Contrapeso de cigüeñal)
-
-        ctx.save();
-
-        ctx.translate(cx, cy);
-
-        ctx.rotate(rad);
-
-        ctx.fillStyle = '#475569';
-
-        ctx.beginPath();
-
-        ctx.arc(0, 0, crankR + 18, Math.PI * 0.6, Math.PI * 1.4);
-
-        ctx.lineTo(0, 0);
-
-        ctx.closePath();
-
-        ctx.fill();
-
-        ctx.strokeStyle = '#64748b';
-
+        ctx.strokeStyle = '#18181b';
         ctx.lineWidth = 2.5;
-
         ctx.stroke();
-
-
-
-        // Central main bearing journal
-
-        ctx.fillStyle = '#94a3b8';
-
-        ctx.beginPath();
-
-        ctx.arc(0, 0, 18, 0, Math.PI * 2);
-
-        ctx.fill();
-
-        ctx.strokeStyle = '#cbd5e1';
-
-        ctx.lineWidth = 2;
-
-        ctx.stroke();
-
-        ctx.restore();
-
-
-
-        // ================= 8. CONNECTING ROD (BIELA EN 'H') =================
 
         ctx.save();
-
-        // Main rod body
-
-        ctx.strokeStyle = '#64748b';
-
-        ctx.lineWidth = 14;
-
-        ctx.lineCap = 'round';
-
+        ctx.translate(cx, cy);
+        ctx.rotate(rad);
+        ctx.fillStyle = '#3f3f46';
         ctx.beginPath();
-
-        ctx.moveTo(crankPinX, crankPinY);
-
-        ctx.lineTo(cx, wristPinY);
-
-        ctx.stroke();
-
-
-
-        // Inner H-beam groove
-
-        ctx.strokeStyle = '#334155';
-
-        ctx.lineWidth = 5;
-
-        ctx.beginPath();
-
-        ctx.moveTo(crankPinX, crankPinY);
-
-        ctx.lineTo(cx, wristPinY);
-
-        ctx.stroke();
-
-
-
-        // Big-end journal (head on crankpin) with two clamping bolts
-
-        ctx.fillStyle = '#94a3b8';
-
-        ctx.beginPath();
-
-        ctx.arc(crankPinX, crankPinY, 15, 0, Math.PI * 2);
-
+        ctx.arc(0, 0, crankR + 16, Math.PI * 0.6, Math.PI * 1.4);
+        ctx.lineTo(0, 0);
+        ctx.closePath();
         ctx.fill();
-
-        ctx.strokeStyle = '#cbd5e1';
-
+        ctx.strokeStyle = '#52525b';
         ctx.lineWidth = 2;
-
         ctx.stroke();
 
-
-
-        // Big end bolts
-
-        ctx.fillStyle = '#1e293b';
-
+        ctx.fillStyle = '#71717a';
         ctx.beginPath();
-
-        ctx.arc(crankPinX - 8, crankPinY, 2.5, 0, Math.PI * 2);
-
-        ctx.arc(crankPinX + 8, crankPinY, 2.5, 0, Math.PI * 2);
-
+        ctx.arc(0, 0, 16, 0, Math.PI * 2);
         ctx.fill();
-
-
-
-        // Small-end wrist pin bushing
-
-        ctx.fillStyle = '#d97706'; // Bronze bushing
-
-        ctx.beginPath();
-
-        ctx.arc(cx, wristPinY, 11, 0, Math.PI * 2);
-
-        ctx.fill();
-
-        ctx.fillStyle = '#e2e8f0';
-
-        ctx.beginPath();
-
-        ctx.arc(cx, wristPinY, 7, 0, Math.PI * 2);
-
-        ctx.fill();
-
+        ctx.strokeStyle = '#a1a1aa';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
         ctx.restore();
 
+        // Connecting Rod
+        ctx.save();
+        ctx.strokeStyle = '#52525b';
+        ctx.lineWidth = 12;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(crankPinX, crankPinY);
+        ctx.lineTo(cx, wristPinY);
+        ctx.stroke();
 
+        ctx.strokeStyle = '#27272a';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(crankPinX, crankPinY);
+        ctx.lineTo(cx, wristPinY);
+        ctx.stroke();
 
-        // ================= 9. PISTON (PISTÓN FORJADO) =================
+        ctx.fillStyle = '#71717a';
+        ctx.beginPath();
+        ctx.arc(crankPinX, crankPinY, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#a1a1aa';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
 
+        ctx.fillStyle = '#18181b';
+        ctx.beginPath();
+        ctx.arc(crankPinX - 7, crankPinY, 2, 0, Math.PI * 2);
+        ctx.arc(crankPinX + 7, crankPinY, 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#b45309';
+        ctx.beginPath();
+        ctx.arc(cx, wristPinY, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#d4d4d8';
+        ctx.beginPath();
+        ctx.arc(cx, wristPinY, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Piston
         const pLeft = cx - pistonW / 2 + 2;
-
         const pW = pistonW - 4;
 
-
-
-        // Piston Crown Metallic Gradient
-
         const pGrad = ctx.createLinearGradient(pLeft, pistonTopY, pLeft + pW, pistonTopY);
-
-        pGrad.addColorStop(0, '#64748b');
-
-        pGrad.addColorStop(0.5, '#e2e8f0');
-
-        pGrad.addColorStop(1, '#475569');
-
+        pGrad.addColorStop(0, '#52525b');
+        pGrad.addColorStop(0.5, '#d4d4d8');
+        pGrad.addColorStop(1, '#3f3f46');
         ctx.fillStyle = pGrad;
 
-
-
-        // Piston body
-
         ctx.beginPath();
-
-        ctx.rect(pLeft, pistonTopY, pW, pistonH);
-
+        ctx.roundRect(pLeft, pistonTopY, pW, pistonH, [4, 4, 3, 3]);
         ctx.fill();
-
-        ctx.strokeStyle = '#94a3b8';
-
+        ctx.strokeStyle = '#71717a';
         ctx.lineWidth = 1.5;
-
         ctx.stroke();
 
+        ctx.fillStyle = '#18181b';
+        ctx.fillRect(pLeft - 1, pistonTopY + 7, pW + 2, 2);
+        ctx.fillRect(pLeft - 1, pistonTopY + 15, pW + 2, 2);
+        ctx.fillRect(pLeft - 1, pistonTopY + 23, pW + 2, 2);
 
-
-        // 3 Distinct Piston Rings with cross grooves
-
-        ctx.fillStyle = '#0f172a';
-
-        ctx.fillRect(pLeft - 1, pistonTopY + 7, pW + 2, 2.5); // 1st compression ring
-
-        ctx.fillRect(pLeft - 1, pistonTopY + 15, pW + 2, 2.5); // 2nd scraper ring
-
-        ctx.fillRect(pLeft - 1, pistonTopY + 23, pW + 2, 2.5); // 3rd oil control ring
-
-
-
-        // Piston crown valve reliefs
-
-        ctx.fillStyle = '#475569';
-
+        ctx.fillStyle = '#27272a';
         ctx.beginPath();
-
-        ctx.arc(cx - 40, pistonTopY + 2, 12, 0, Math.PI);
-
-        ctx.arc(cx + 40, pistonTopY + 2, 12, 0, Math.PI);
-
+        ctx.arc(cx, wristPinY, 7, 0, Math.PI * 2);
         ctx.fill();
-
-
-
-        // Wrist pin hole & circlip
-
-        ctx.fillStyle = '#334155';
-
-        ctx.beginPath();
-
-        ctx.arc(cx, wristPinY, 8, 0, Math.PI * 2);
-
-        ctx.fill();
-
-
-
-        // Downward Force Arrows during Combustion
 
         if (normDeg >= 365 && normDeg <= 520) {
-
           const arrowAlpha = Math.sin(((normDeg - 365) / 155) * Math.PI);
-
-          ctx.strokeStyle = `rgba(249, 115, 22, ${arrowAlpha})`;
-
-          ctx.fillStyle = `rgba(249, 115, 22, ${arrowAlpha})`;
-
-          ctx.lineWidth = 4;
-
+          ctx.strokeStyle = `rgba(245, 158, 11, ${arrowAlpha})`;
+          ctx.fillStyle = `rgba(245, 158, 11, ${arrowAlpha})`;
+          ctx.lineWidth = 3;
           const ay = pistonTopY + 14;
-
-          [-30, 0, 30].forEach(ox => {
-
+          [-28, 0, 28].forEach(ox => {
             ctx.beginPath();
-
             ctx.moveTo(cx + ox, ay);
-
-            ctx.lineTo(cx + ox, ay + 28);
-
+            ctx.lineTo(cx + ox, ay + 24);
             ctx.stroke();
-
-            // Arrowhead
-
             ctx.beginPath();
-
-            ctx.moveTo(cx + ox - 6, ay + 28);
-
-            ctx.lineTo(cx + ox + 6, ay + 28);
-
-            ctx.lineTo(cx + ox, ay + 38);
-
+            ctx.moveTo(cx + ox - 5, ay + 24);
+            ctx.lineTo(cx + ox + 5, ay + 24);
+            ctx.lineTo(cx + ox, ay + 32);
             ctx.closePath();
-
             ctx.fill();
-
           });
-
         }
 
-
-
-        // ================= 10. LABELS: PMS & PMI =================
-
-        ctx.fillStyle = 'rgba(148, 163, 184, 0.45)';
-
-        ctx.font = '10px monospace';
-
-        ctx.fillText('PMS (Sup.) ───', 12, 148);
-
-        ctx.fillText('PMI (Inf.) ───', 12, 256);
-
+        ctx.fillStyle = 'rgba(113, 113, 122, 0.4)';
+        ctx.font = '10px JetBrains Mono';
+        ctx.fillText('PMS ──', 15, 148);
+        ctx.fillText('PMI ──', 15, 256);
       }
-
-
 
       function animationLoop(now) {
-
         if (isPlaying) {
-
           const dt = Math.min((now - lastTime) / 1000, 0.05);
-
           const degPerSec = (rpm / 60) * 360;
-
           crankDeg = (crankDeg + degPerSec * dt) % 720;
-
           updateUI(crankDeg);
-
         }
-
         lastTime = now;
-
         drawEngine(crankDeg);
-
         requestAnimationFrame(animationLoop);
-
       }
 
-
-
-      // Event Listeners
-
       playPauseBtn.addEventListener('click', () => {
-
         isPlaying = !isPlaying;
-
         playText.textContent = isPlaying ? 'Pausar' : 'Reanudar';
-
         playPauseBtn.className = isPlaying
-
-          ? 'w-28 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-orange-500/20 transition-all'
-
-          : 'w-28 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 transition-all';
-
+          ? 'w-24 py-1.5 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs transition'
+          : 'w-24 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-semibold text-xs border border-zinc-700 transition';
       });
-
-
 
       stepBtn.addEventListener('click', () => {
-
         isPlaying = false;
-
         playText.textContent = 'Reanudar';
-
         crankDeg = (crankDeg + 15) % 720;
-
         updateUI(crankDeg);
-
         drawEngine(crankDeg);
-
       });
-
-
 
       scrubber.addEventListener('input', (e) => {
-
         isPlaying = false;
-
         playText.textContent = 'Reanudar';
-
         crankDeg = parseFloat(e.target.value);
-
         updateUI(crankDeg);
-
         drawEngine(crankDeg);
-
       });
-
-
 
       speedSlider.addEventListener('input', (e) => {
-
-        rpm = parseInt(e.target.value);
-
+        rpm = parseInt(e.target.value) * 10;
         rpmLabel.textContent = `${rpm} RPM`;
-
       });
-
-
 
       slowMoBtn.addEventListener('click', () => {
-
-        rpm = 20;
-
-        speedSlider.value = 20;
-
-        rpmLabel.textContent = '20 RPM';
-
+        rpm = 120;
+        speedSlider.value = 12;
+        rpmLabel.textContent = '120 RPM';
         if (!isPlaying) {
-
           isPlaying = true;
-
           playText.textContent = 'Pausar';
-
         }
-
       });
-
-
 
       resetBtn.addEventListener('click', () => {
-
         crankDeg = 0;
-
         updateUI(crankDeg);
-
         drawEngine(crankDeg);
-
       });
-
-
 
       document.querySelectorAll('.stage-jump-btn').forEach(btn => {
-
         btn.addEventListener('click', () => {
-
           isPlaying = false;
-
           playText.textContent = 'Reanudar';
-
           crankDeg = parseFloat(btn.dataset.deg);
-
           updateUI(crankDeg);
-
           drawEngine(crankDeg);
-
         });
-
       });
-
-
-
-      // Interactive hover inspection
 
       const enginePartTooltip = document.getElementById('enginePartTooltip');
-
       const enginePartName = document.getElementById('enginePartName');
-
       const enginePartDesc = document.getElementById('enginePartDesc');
 
-
-
       canvas.addEventListener('mousemove', (e) => {
-
         const rect = canvas.getBoundingClientRect();
-
         const scaleX = canvas.width / rect.width;
-
         const scaleY = canvas.height / rect.height;
-
         const mx = (e.clientX - rect.left) * scaleX;
-
         const my = (e.clientY - rect.top) * scaleY;
 
-
-
         const rad = (crankDeg * Math.PI) / 180;
-
         const crankPinX = cx + crankR * Math.sin(rad);
-
         const crankPinY = cy - crankR * Math.cos(rad);
-
         const dx = crankPinX - cx;
-
         const wristPinY = crankPinY - Math.sqrt(Math.max(0, conrodL * conrodL - dx * dx));
-
         const pistonTopY = wristPinY - 28;
 
-
-
         let part = null;
-
         if (Math.abs(mx - cx) < 16 && my >= cylinderTopY - 45 && my <= cylinderTopY + 15) {
-
           part = {
-
-            name: "⚡ Bujía de Alto Voltaje",
-
+            name: "Bujía de Encendido",
             desc: "Dispara la chispa eléctrica de 25,000 V exactamente al finalizar la compresión para detonar la mezcla."
-
           };
-
         } else if (Math.abs(mx - (cx - 46)) < 24 && my >= cylinderTopY - 60 && my <= cylinderTopY + 25) {
-
           part = {
-
-            name: "📥 Válvula de Admisión",
-
+            name: "Válvula de Admisión",
             desc: "Regula el ingreso de aire y combustible al cilindro. Accionada por el árbol de levas superior."
-
           };
-
         } else if (Math.abs(mx - (cx + 46)) < 24 && my >= cylinderTopY - 60 && my <= cylinderTopY + 25) {
-
           part = {
-
-            name: "📤 Válvula de Escape",
-
+            name: "Válvula de Escape",
             desc: "Permite la evacuación de los gases residuales quemados hacia el colector durante el 4º tiempo."
-
           };
-
         } else if (Math.abs(mx - cx) < pistonW / 2 && my >= pistonTopY && my <= pistonTopY + pistonH) {
-
           part = {
-
-            name: "🔩 Pistón Forjado (3 Aros)",
-
+            name: "Pistón Forjado (3 Aros)",
             desc: "Émbolo de aleación de aluminio con aros de compresión y rascador de aceite. Recibe la presión de los gases."
-
           };
-
         } else if (my > pistonTopY + pistonH && my < cy - 20 && Math.abs(mx - (cx + dx * ((my - wristPinY) / (crankPinY - wristPinY)))) < 24) {
-
           part = {
-
-            name: "⛓️ Biela en Perfil 'H'",
-
+            name: "Biela en Perfil 'H'",
             desc: "Viga estructural de acero forjado con cojinetes que transforma el vaivén del pistón en rotación."
-
           };
-
         } else if (Math.hypot(mx - cx, my - cy) < crankR + 28) {
-
           part = {
-
-            name: "🔄 Cigüeñal y Contrapesos",
-
+            name: "Cigüeñal y Contrapesos",
             desc: "Eje rotatorio principal. Los contrapesos equilibran la inercia del tren alternativo para evitar vibraciones."
-
           };
-
         } else if ((Math.abs(mx - (cx - pistonW/2 - 7)) < 15 || Math.abs(mx - (cx + pistonW/2 + 7)) < 15) && my >= cylinderTopY && my <= cy - 50) {
-
           part = {
-
-            name: "🛡️ Cilindro y Aletas Térmicas",
-
+            name: "Cilindro y Aletas Térmicas",
             desc: "Camisa de acero de tolerancia micrométrica; las aletas exteriores disipan el calor térmico residual."
-
           };
-
         }
-
-
 
         if (part) {
-
           enginePartTooltip.classList.remove('hidden');
-
           enginePartName.textContent = part.name;
-
           enginePartDesc.textContent = part.desc;
-
         } else {
-
           enginePartTooltip.classList.add('hidden');
-
         }
-
       });
-
-
 
       canvas.addEventListener('mouseleave', () => {
-
         enginePartTooltip.classList.add('hidden');
-
       });
 
-
-
-      // Start loop
-
       requestAnimationFrame(animationLoop);
-
     })();
 
+    /* ========================================================================= */
+    /* 2. INERCIA Y MARCOS DE REFERENCIA (MINIMALIST)                            */
+    /* ========================================================================= */
+    (function initTrailer() {
+      const canvas = document.getElementById('trailerCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
 
+      let frameMode = 'external';
+      let scenario = 'constant';
+      let truckSpeedKmh = 100;
+      let jumpPowerM = 0.8;
+      
+      const groundY = 320;
+      const trailerW = 340;
+      const trailerH = 150;
+      const cabinW = 100;
+      const cabinH = 120;
+      const jumperH = 46;
+
+      let truckX = 200;
+      let pxPerMeter = 12;
+
+      let isJumping = false;
+      let jumpTime = 0;
+      let jumpTotalTime = 0.8;
+      let jumperX = 0;
+      let jumperY = 0;
+      let jumperVx = 0;
+      let jumperVy = 0;
+      let jumpStartXInTrailer = 0;
+      let landingDeltaX = 0;
+      
+      const trajectoryDots = [];
+
+      const jumpBtn = document.getElementById('trailerJumpBtn');
+      const extBtn = document.getElementById('trailerFrameExternalBtn');
+      const intBtn = document.getElementById('trailerFrameInternalBtn');
+      const speedSlider = document.getElementById('truckSpeedSlider');
+      const speedLabel = document.getElementById('truckSpeedLabel');
+      const jumpPowerSlider = document.getElementById('jumpPowerSlider');
+      const jumpPowerLabel = document.getElementById('jumpPowerLabel');
+      const hudTruckSpeed = document.getElementById('hudTruckSpeed');
+      const hudJumperVx = document.getElementById('hudJumperVx');
+      const hudDeltaX = document.getElementById('hudDeltaX');
+      const stateBadge = document.getElementById('trailerStateBadge');
+
+      function resetJumperPosition() {
+        jumpStartXInTrailer = trailerW * 0.45;
+        jumperX = truckX + jumpStartXInTrailer;
+        jumperY = 0;
+        isJumping = false;
+        jumpTime = 0;
+        stateBadge.textContent = "En el suelo";
+        stateBadge.className = "w-28 text-center py-1 rounded-md bg-zinc-900 text-zinc-300 font-mono text-[11px] border border-zinc-800 inline-block";
+      }
+      resetJumperPosition();
+
+      function triggerJump() {
+        if (isJumping) return;
+        isJumping = true;
+        jumpTime = 0;
+        trajectoryDots.length = 0;
+
+        const g = 9.81;
+        jumperVy = Math.sqrt(2 * g * jumpPowerM);
+        jumpTotalTime = (2 * jumperVy) / g;
+        jumperVx = (truckSpeedKmh * 1000) / 3600;
+        jumpStartXInTrailer = (jumperX - truckX);
+
+        stateBadge.textContent = "En el aire";
+        stateBadge.className = "w-28 text-center py-1 rounded-md bg-zinc-800 text-zinc-100 font-mono text-[11px] border border-zinc-700 animate-pulse inline-block";
+      }
+
+      jumpBtn.addEventListener('click', triggerJump);
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' && (document.activeElement.tagName !== 'INPUT')) {
+          e.preventDefault();
+          triggerJump();
+        }
+      });
+
+      extBtn.addEventListener('click', () => {
+        frameMode = 'external';
+        extBtn.className = "px-2.5 py-1 rounded-md bg-zinc-200 text-zinc-950 font-medium transition";
+        intBtn.className = "px-2.5 py-1 rounded-md text-zinc-400 hover:text-zinc-200 transition";
+      });
+      intBtn.addEventListener('click', () => {
+        frameMode = 'internal';
+        intBtn.className = "px-2.5 py-1 rounded-md bg-zinc-200 text-zinc-950 font-medium transition";
+        extBtn.className = "px-2.5 py-1 rounded-md text-zinc-400 hover:text-zinc-200 transition";
+      });
+
+      document.querySelectorAll('.scenario-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.scenario-btn').forEach(b => {
+            b.className = "scenario-btn p-2 rounded-lg border bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-zinc-200 text-left transition";
+          });
+          btn.className = "scenario-btn p-2 rounded-lg border bg-zinc-900 border-zinc-700 text-zinc-200 text-left transition";
+          scenario = btn.dataset.scenario;
+          resetJumperPosition();
+        });
+      });
+
+      speedSlider.addEventListener('input', (e) => {
+        truckSpeedKmh = parseFloat(e.target.value);
+        speedLabel.textContent = `${truckSpeedKmh} km/h`;
+        hudTruckSpeed.textContent = `${truckSpeedKmh} km/h`;
+      });
+      jumpPowerSlider.addEventListener('input', (e) => {
+        jumpPowerM = parseFloat(e.target.value);
+        jumpPowerLabel.textContent = `Medio (${jumpPowerM.toFixed(1)} m)`;
+      });
+
+      let lastT = performance.now();
+      let roadOffset = 0;
+
+      function updateAndDraw(now) {
+        const dt = Math.min((now - lastT) / 1000, 0.05);
+        lastT = now;
+
+        let currentTruckVx = (truckSpeedKmh * 1000) / 3600;
+
+        if (isJumping) {
+          jumpTime += dt;
+          const g = 9.81;
+          const yMeters = Math.max(0, jumperVy * jumpTime - 0.5 * g * jumpTime * jumpTime);
+          jumperY = yMeters * pxPerMeter * 5;
+
+          if (scenario === 'brake') {
+            currentTruckVx = Math.max(0, currentTruckVx - 22 * dt);
+            truckSpeedKmh = Math.round((currentTruckVx * 3600) / 1000);
+          } else if (scenario === 'accelerate') {
+            currentTruckVx += 25 * dt;
+            truckSpeedKmh = Math.round((currentTruckVx * 3600) / 1000);
+          } else if (scenario === 'openbed') {
+            const windResistance = 18 * dt;
+            jumperVx = Math.max(0, jumperVx - windResistance);
+          }
+
+          jumperX += jumperVx * dt * pxPerMeter;
+          truckX += currentTruckVx * dt * pxPerMeter;
+
+          trajectoryDots.push({ x: jumperX, y: groundY - 20 - jumperY });
+          if (trajectoryDots.length > 80) trajectoryDots.shift();
+
+          if (jumpTime >= jumpTotalTime || yMeters <= 0) {
+            isJumping = false;
+            jumperY = 0;
+            const currentXInTrailer = jumperX - truckX;
+            landingDeltaX = (currentXInTrailer - jumpStartXInTrailer) / pxPerMeter;
+            hudDeltaX.textContent = `${landingDeltaX >= 0 ? '+' : ''}${landingDeltaX.toFixed(2)} m`;
+            
+            stateBadge.textContent = Math.abs(landingDeltaX) < 0.1 ? "Mismo punto" : "Desplazado";
+            stateBadge.className = Math.abs(landingDeltaX) < 0.1 
+              ? "w-28 text-center py-1 rounded-md bg-zinc-900 text-zinc-300 font-mono text-[11px] border border-zinc-800 inline-block"
+              : "w-28 text-center py-1 rounded-md bg-zinc-900 text-rose-400 font-mono text-[11px] border border-rose-900 inline-block";
+
+            setTimeout(() => {
+              truckSpeedKmh = parseFloat(speedSlider.value);
+            }, 600);
+          }
+        } else {
+          truckX += currentTruckVx * dt * pxPerMeter;
+          jumperX = truckX + jumpStartXInTrailer;
+        }
+
+        if (frameMode === 'external') {
+          if (truckX > canvas.width + 100) {
+            const shift = canvas.width + trailerW + cabinW + 150;
+            truckX -= shift;
+            jumperX -= shift;
+            trajectoryDots.length = 0;
+          }
+        } else {
+          truckX = canvas.width / 2 - trailerW / 2;
+          jumperX = truckX + (isJumping ? (jumperX - truckX) : jumpStartXInTrailer);
+        }
+
+        roadOffset = (roadOffset + currentTruckVx * dt * pxPerMeter * 2) % 60;
+
+        hudTruckSpeed.textContent = `${Math.round(truckSpeedKmh)} km/h`;
+        hudJumperVx.textContent = `${Math.round((jumperVx * 3600) / 1000)} km/h`;
+
+        // DRAW
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Sky
+        ctx.fillStyle = '#09090b';
+        ctx.fillRect(0, 0, canvas.width, groundY);
+
+        // Distant horizon line
+        ctx.strokeStyle = '#18181b';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, groundY - 60);
+        ctx.lineTo(800, groundY - 60);
+        ctx.stroke();
+
+        // Road
+        ctx.fillStyle = '#121215';
+        ctx.fillRect(0, groundY, canvas.width, canvas.height - groundY);
+        ctx.strokeStyle = '#3f3f46';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([20, 20]);
+        ctx.lineDashOffset = -roadOffset;
+        ctx.beginPath();
+        ctx.moveTo(0, groundY + 45);
+        ctx.lineTo(canvas.width, groundY + 45);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Trajectory trace
+        if (trajectoryDots.length > 1) {
+          ctx.strokeStyle = 'rgba(212, 212, 216, 0.6)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          for (let i = 0; i < trajectoryDots.length; i++) {
+            const pt = trajectoryDots[i];
+            const drawX = (frameMode === 'internal') ? (truckX + jumpStartXInTrailer + (pt.x - jumperX)) : pt.x;
+            if (i === 0) ctx.moveTo(drawX, pt.y);
+            else ctx.lineTo(drawX, pt.y);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        const trailerFloorY = groundY - 20;
+        const trailerRoofY = trailerFloorY - trailerH;
+
+        // Wheels
+        ctx.fillStyle = '#18181b';
+        ctx.strokeStyle = '#3f3f46';
+        ctx.lineWidth = 2;
+        const wheelY = groundY - 5;
+        [truckX + 35, truckX + 75, truckX + trailerW + 40, truckX + trailerW + 85].forEach(wx => {
+          ctx.beginPath();
+          ctx.arc(wx, wheelY, 14, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#71717a';
+          ctx.beginPath();
+          ctx.arc(wx, wheelY, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#18181b';
+        });
+
+        // Cabin
+        const cabX = truckX + trailerW;
+        ctx.fillStyle = '#1f1f23';
+        ctx.beginPath();
+        ctx.moveTo(cabX, trailerFloorY);
+        ctx.lineTo(cabX, trailerFloorY - cabinH);
+        ctx.lineTo(cabX + 65, trailerFloorY - cabinH);
+        ctx.lineTo(cabX + cabinW, trailerFloorY - 50);
+        ctx.lineTo(cabX + cabinW, trailerFloorY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#3f3f46';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
+        ctx.beginPath();
+        ctx.moveTo(cabX + 45, trailerFloorY - cabinH + 15);
+        ctx.lineTo(cabX + 65, trailerFloorY - cabinH + 15);
+        ctx.lineTo(cabX + cabinW - 10, trailerFloorY - 50);
+        ctx.lineTo(cabX + 45, trailerFloorY - 50);
+        ctx.closePath();
+        ctx.fill();
+
+        // Trailer
+        if (scenario === 'openbed') {
+          ctx.fillStyle = '#27272a';
+          ctx.fillRect(truckX, trailerFloorY - 10, trailerW, 10);
+          ctx.strokeStyle = '#3f3f46';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(truckX, trailerFloorY - 10, trailerW, 10);
+          ctx.fillRect(truckX, trailerFloorY - 30, 6, 30);
+        } else {
+          ctx.fillStyle = 'rgba(18, 18, 23, 0.85)';
+          ctx.fillRect(truckX, trailerRoofY, trailerW, trailerH);
+
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+          ctx.lineWidth = 1;
+          for (let rx = truckX + 30; rx < truckX + trailerW; rx += 35) {
+            ctx.beginPath();
+            ctx.moveTo(rx, trailerRoofY);
+            ctx.lineTo(rx, trailerFloorY);
+            ctx.stroke();
+          }
+
+          ctx.strokeStyle = '#3f3f46';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(truckX, trailerRoofY, trailerW, trailerH);
+
+          ctx.fillStyle = '#18181b';
+          ctx.fillRect(truckX, trailerRoofY, 6, trailerH);
+          ctx.fillRect(truckX + trailerW - 6, trailerRoofY, 6, trailerH);
+          ctx.fillRect(truckX, trailerRoofY, trailerW, 6);
+          ctx.fillRect(truckX, trailerFloorY - 6, trailerW, 6);
+        }
+
+        // Spot marker
+        const spotX = truckX + jumpStartXInTrailer;
+        ctx.fillStyle = 'rgba(244, 244, 245, 0.2)';
+        ctx.beginPath();
+        ctx.ellipse(spotX, trailerFloorY - 2, 12, 3, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Jumper
+        const curJumperX = (frameMode === 'internal') ? (truckX + jumpStartXInTrailer + (jumperX - (truckX + jumpStartXInTrailer))) : jumperX;
+        const curJumperY = trailerFloorY - 10 - jumperH - jumperY;
+
+        ctx.strokeStyle = '#d4d4d8';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        if (isJumping) {
+          ctx.moveTo(curJumperX - 4, curJumperY + 28);
+          ctx.lineTo(curJumperX - 8, curJumperY + 38);
+          ctx.lineTo(curJumperX - 3, curJumperY + 44);
+          ctx.moveTo(curJumperX + 4, curJumperY + 28);
+          ctx.lineTo(curJumperX + 8, curJumperY + 38);
+          ctx.lineTo(curJumperX + 3, curJumperY + 44);
+        } else {
+          ctx.moveTo(curJumperX - 4, curJumperY + 28);
+          ctx.lineTo(curJumperX - 4, curJumperY + 46);
+          ctx.moveTo(curJumperX + 4, curJumperY + 28);
+          ctx.lineTo(curJumperX + 4, curJumperY + 46);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = '#71717a';
+        ctx.beginPath();
+        ctx.roundRect(curJumperX - 7, curJumperY + 12, 14, 18, 3);
+        ctx.fill();
+
+        ctx.fillStyle = '#f4f4f5';
+        ctx.beginPath();
+        ctx.arc(curJumperX, curJumperY + 6, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (isJumping && frameMode === 'external') {
+          ctx.strokeStyle = '#f4f4f5';
+          ctx.fillStyle = '#f4f4f5';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(curJumperX, curJumperY + 20);
+          ctx.lineTo(curJumperX + 35, curJumperY + 20);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(curJumperX + 35, curJumperY + 17);
+          ctx.lineTo(curJumperX + 42, curJumperY + 20);
+          ctx.lineTo(curJumperX + 35, curJumperY + 23);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        requestAnimationFrame(updateAndDraw);
+      }
+
+      requestAnimationFrame(updateAndDraw);
+    })();
 
     /* ========================================================================= */
+    /* 3. PRESIÓN ATMOSFÉRICA VS HIDROSTÁTICA (MINIMALIST)                       */
+    /* ========================================================================= */
+    (function initPressure() {
+      const canvas = document.getElementById('pressureCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
 
+      const slider = document.getElementById('pressureAltitudeSlider');
+      const sliderLabel = document.getElementById('sliderValueText');
+      const locationTitle = document.getElementById('pressureLocationTitle');
+      const elevationBadge = document.getElementById('elevationGaugeBadge');
+
+      const unitAtm = document.getElementById('unitAtm');
+      const unitKpa = document.getElementById('unitKpa');
+      const unitBar = document.getElementById('unitBar');
+      const unitPsi = document.getElementById('unitPsi');
+
+      const canvasAtm = document.getElementById('canvasPressureAtm');
+      const canvasKpa = document.getElementById('canvasPressureKpa');
+
+      let currentElevation = 0;
+
+      function calculatePressure(h) {
+        let atm = 1.0;
+        let kpa = 101.325;
+        let bar = 1.01325;
+        let psi = 14.696;
+
+        if (h >= 0) {
+          atm = Math.pow(1 - (0.0065 * h) / 288.15, 5.255);
+          if (atm < 0.05) atm = 0.05;
+          kpa = atm * 101.325;
+          bar = atm * 1.01325;
+          psi = atm * 14.696;
+        } else {
+          const depth = -h;
+          const addedWaterAtm = depth / 10.06;
+          atm = 1.0 + addedWaterAtm;
+          bar = atm * 1.01325;
+          kpa = atm * 101.325;
+          psi = atm * 14.696;
+        }
+
+        return { atm, kpa, bar, psi };
+      }
+
+      function updatePressureUI(elev) {
+        const p = calculatePressure(elev);
+
+        unitAtm.textContent = `${p.atm.toFixed(2)} atm`;
+        unitKpa.textContent = `${p.kpa.toFixed(1)} kPa`;
+        unitBar.textContent = `${p.bar.toFixed(2)} bar`;
+        unitPsi.textContent = `${p.psi.toFixed(1)} psi`;
+
+        canvasAtm.textContent = `${p.atm.toFixed(2)} atm`;
+        canvasKpa.textContent = `${p.kpa.toFixed(1)} kPa`;
+
+        if (elev > 0) {
+          sliderLabel.textContent = `+${elev} m (Atmósfera)`;
+          elevationBadge.textContent = `Altitud: +${elev} m`;
+          if (elev > 8000) locationTitle.textContent = "Cima del Everest (8,848 m)";
+          else if (elev > 4000) locationTitle.textContent = "Alta Montaña (Hipoxia)";
+          else if (elev > 1500) locationTitle.textContent = "Mesetas Habitadas (CDMX / Bogotá)";
+          else locationTitle.textContent = "Troposfera Baja";
+        } else if (elev < 0) {
+          const depth = Math.abs(elev);
+          sliderLabel.textContent = `-${depth} m (Bajo el Agua)`;
+          elevationBadge.textContent = `Profundidad: -${depth} m`;
+          if (depth >= 10000) locationTitle.textContent = "Fosa de las Marianas (-10,928 m / 1,086 atm)";
+          else if (depth >= 3000) locationTitle.textContent = "Restos del Titanic (-3,800 m / 378 atm)";
+          else if (depth > 100) locationTitle.textContent = "Zona Crepuscular Submarina (-100 m)";
+          else if (depth > 40) locationTitle.textContent = "Límite de Buceo Recreativo (-40 m)";
+          else locationTitle.textContent = "Arrecife Superficial";
+        } else {
+          sliderLabel.textContent = "0 m (Nivel del Mar)";
+          elevationBadge.textContent = "Cota: 0 metros";
+          locationTitle.textContent = "Nivel del Mar (Superficie 1.0 atm)";
+        }
+      }
+
+      function drawPressureWorld(elev) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const seaY = 210;
+
+        // Clean atmospheric sky
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, seaY);
+        skyGrad.addColorStop(0, '#09090b');
+        skyGrad.addColorStop(0.5, '#1e293b');
+        skyGrad.addColorStop(1, '#334155');
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, canvas.width, seaY);
+
+        // Ocean
+        const oceanGrad = ctx.createLinearGradient(0, seaY, 0, canvas.height);
+        oceanGrad.addColorStop(0, '#0f172a');
+        oceanGrad.addColorStop(0.5, '#090d16');
+        oceanGrad.addColorStop(1, '#030712');
+        ctx.fillStyle = oceanGrad;
+        ctx.fillRect(0, seaY, canvas.width, canvas.height - seaY);
+
+        // Minimalist wave line
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let x = 0; x <= canvas.width; x += 20) {
+          const waveY = seaY + Math.sin(x * 0.04 + performance.now() * 0.002) * 2;
+          if (x === 0) ctx.moveTo(x, waveY);
+          else ctx.lineTo(x, waveY);
+        }
+        ctx.stroke();
+
+        // Mountain silhouette on left
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.moveTo(0, seaY);
+        ctx.lineTo(80, seaY - 70);
+        ctx.lineTo(150, seaY - 170);
+        ctx.lineTo(220, seaY - 90);
+        ctx.lineTo(300, seaY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Submarine silhouette
+        ctx.fillStyle = '#334155';
+        ctx.beginPath();
+        ctx.ellipse(600, seaY + 90, 22, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(593, seaY + 76, 12, 7);
+
+        // Probe Target Position
+        let probeY = seaY;
+        if (elev > 0) {
+          probeY = seaY - (Math.min(8848, elev) / 8848) * (seaY - 30);
+        } else {
+          const depth = Math.abs(elev);
+          const scaledDepth = Math.min(200, depth);
+          probeY = seaY + (scaledDepth / 200) * (canvas.height - 35 - seaY);
+        }
+
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(50, probeY);
+        ctx.lineTo(canvas.width - 50, probeY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Balloon under pressure
+        const p = calculatePressure(elev);
+        const baseRadius = 24;
+        const volumeFactor = 1.0 / p.atm;
+        const currentRadius = Math.max(7, Math.min(48, baseRadius * Math.pow(volumeFactor, 1/3)));
+
+        const probeX = 350;
+
+        ctx.strokeStyle = '#52525b';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(probeX, 0);
+        ctx.lineTo(probeX, probeY);
+        ctx.stroke();
+
+        ctx.fillStyle = '#a1a1aa';
+        ctx.beginPath();
+        ctx.arc(probeX, probeY, currentRadius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#e4e4e7';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#fafafa';
+        ctx.font = '10px JetBrains Mono';
+        ctx.textAlign = 'center';
+        ctx.fillText(`Vol: ${(volumeFactor * 100).toFixed(0)}%`, probeX, probeY + currentRadius + 14);
+      }
+
+      slider.addEventListener('input', (e) => {
+        currentElevation = parseInt(e.target.value);
+        updatePressureUI(currentElevation);
+        drawPressureWorld(currentElevation);
+      });
+
+      document.querySelectorAll('.landmark-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.landmark-btn').forEach(b => {
+            b.className = "landmark-btn px-2.5 py-1 rounded-lg border bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-zinc-200 transition";
+          });
+          btn.className = "landmark-btn px-2.5 py-1 rounded-lg border bg-zinc-900 border-zinc-700 text-zinc-200 transition";
+          currentElevation = parseInt(btn.dataset.val);
+          slider.value = currentElevation;
+          updatePressureUI(currentElevation);
+          drawPressureWorld(currentElevation);
+        });
+      });
+
+      updatePressureUI(0);
+
+      function animPressure() {
+        drawPressureWorld(currentElevation);
+        requestAnimationFrame(animPressure);
+      }
+      requestAnimationFrame(animPressure);
+    })();
+
+    /* ========================================================================= */
+    /* 4. ALTURA VS ALTITUD (MINIMALIST)                                         */
+    /* ========================================================================= */
+    (function initAltitude() {
+      const canvas = document.getElementById('altitudeCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      const planeXSlider = document.getElementById('planeXSlider');
+      const planeMslSlider = document.getElementById('planeMslSlider');
+      const planeXLabel = document.getElementById('planeXPosLabel');
+      const planeMslLabel = document.getElementById('planeMslSliderLabel');
+      const hudMsl = document.getElementById('hudMslAlt');
+      const hudAgl = document.getElementById('hudAglAlt');
+      const hudElevation = document.getElementById('hudElevation');
+      const warningBanner = document.getElementById('gpwsWarningBanner');
+      const autoPilotBtn = document.getElementById('flightAutoPilotBtn');
+
+      let planeX = 380;
+      let flightAltMsl = 2500;
+      let isAutoPilot = false;
+
+      const seaLevelY = 370;
+      const maxAltScaleM = 4000;
+      const pxPerMeterY = 320 / maxAltScaleM;
+
+      function getTerrainElevation(x) {
+        if (x < 150) return 0;
+        else if (x < 250) {
+          const t = (x - 150) / 100;
+          return t * 150;
+        } else if (x < 420) {
+          const t = (x - 250) / 170;
+          return 150 + Math.sin(t * Math.PI) * 500;
+        } else if (x < 580) {
+          const t = (x - 420) / 160;
+          return 400 + Math.sin(t * Math.PI) * 2000;
+        } else if (x < 680) {
+          const t = (x - 580) / 100;
+          return 2400 - t * 1400;
+        } else {
+          return 1000;
+        }
+      }
+
+      function updateFlightTelemetry() {
+        const terrainM = Math.round(getTerrainElevation(planeX));
+        const aglM = Math.round(flightAltMsl - terrainM);
+
+        planeMslLabel.textContent = `${flightAltMsl} m`;
+        hudMsl.textContent = `${flightAltMsl} m (${Math.round(flightAltMsl * 3.28084)} ft)`;
+        hudAgl.textContent = `${aglM} m (${Math.round(aglM * 3.28084)} ft)`;
+        hudElevation.textContent = `${terrainM} m`;
+
+        if (planeX < 150) planeXLabel.textContent = "Sobre el Océano";
+        else if (planeX < 350) planeXLabel.textContent = "Sobre Costa / Valle";
+        else if (planeX < 600) planeXLabel.textContent = "Sobre la Cordillera";
+        else planeXLabel.textContent = "Aproximación Pista";
+
+        if (aglM <= 150) {
+          warningBanner.classList.remove('hidden');
+          hudAgl.className = "font-medium text-rose-400 tabular-nums w-44 text-right";
+        } else if (aglM <= 400) {
+          warningBanner.classList.add('hidden');
+          hudAgl.className = "font-medium text-amber-400 tabular-nums w-44 text-right";
+        } else {
+          warningBanner.classList.add('hidden');
+          hudAgl.className = "font-medium text-emerald-400 tabular-nums w-44 text-right";
+        }
+      }
+
+      function drawAltitudeScene() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Sky
+        ctx.fillStyle = '#09090b';
+        ctx.fillRect(0, 0, canvas.width, seaLevelY);
+
+        // Terrain profile
+        ctx.beginPath();
+        ctx.moveTo(0, seaLevelY);
+        for (let x = 0; x <= canvas.width; x += 4) {
+          const elev = getTerrainElevation(x);
+          const y = seaLevelY - elev * pxPerMeterY;
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(canvas.width, canvas.height);
+        ctx.lineTo(0, canvas.height);
+        ctx.closePath();
+
+        ctx.fillStyle = '#18181b';
+        ctx.fill();
+        ctx.strokeStyle = '#3f3f46';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Snow line
+        ctx.fillStyle = '#d4d4d8';
+        ctx.beginPath();
+        for (let x = 460; x <= 540; x += 4) {
+          const elev = getTerrainElevation(x);
+          if (elev > 1800) {
+            const y = seaLevelY - elev * pxPerMeterY;
+            if (x === 460) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+        }
+        ctx.lineTo(540, seaLevelY - 1800 * pxPerMeterY + 25);
+        ctx.lineTo(460, seaLevelY - 1800 * pxPerMeterY + 25);
+        ctx.closePath();
+        ctx.fill();
+
+        // Ocean
+        ctx.fillStyle = '#121215';
+        ctx.fillRect(0, seaLevelY - 2, 150, canvas.height - seaLevelY + 2);
+
+        // MSL Datum Line
+        ctx.strokeStyle = '#52525b';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(0, seaLevelY);
+        ctx.lineTo(canvas.width, seaLevelY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#71717a';
+        ctx.font = '10px JetBrains Mono';
+        ctx.fillText('MSL (0m)', 12, seaLevelY - 6);
+
+        // Brackets
+        const planeY = seaLevelY - flightAltMsl * pxPerMeterY;
+        const groundUnderPlaneY = seaLevelY - getTerrainElevation(planeX) * pxPerMeterY;
+
+        ctx.strokeStyle = '#a1a1aa';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(planeX - 30, seaLevelY);
+        ctx.lineTo(planeX - 30, planeY);
+        ctx.moveTo(planeX - 35, seaLevelY);
+        ctx.lineTo(planeX - 25, seaLevelY);
+        ctx.moveTo(planeX - 35, planeY);
+        ctx.lineTo(planeX - 25, planeY);
+        ctx.stroke();
+
+        ctx.fillStyle = '#a1a1aa';
+        ctx.font = '10px JetBrains Mono';
+        ctx.textAlign = 'right';
+        ctx.fillText(`MSL: ${flightAltMsl}m`, planeX - 38, (planeY + seaLevelY) / 2);
+
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(planeX + 30, groundUnderPlaneY);
+        ctx.lineTo(planeX + 30, planeY);
+        ctx.moveTo(planeX + 25, groundUnderPlaneY);
+        ctx.lineTo(planeX + 35, groundUnderPlaneY);
+        ctx.moveTo(planeX + 25, planeY);
+        ctx.lineTo(planeX + 35, planeY);
+        ctx.stroke();
+
+        ctx.fillStyle = '#34d399';
+        ctx.font = '10px JetBrains Mono';
+        ctx.textAlign = 'left';
+        const aglM = Math.round(flightAltMsl - getTerrainElevation(planeX));
+        ctx.fillText(`AGL: ${aglM}m`, planeX + 38, (planeY + groundUnderPlaneY) / 2);
+
+        // Airplane
+        ctx.save();
+        ctx.translate(planeX, planeY);
+
+        ctx.fillStyle = '#e4e4e7';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 18, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#a1a1aa';
+        ctx.beginPath();
+        ctx.moveTo(-5, -12);
+        ctx.lineTo(5, 0);
+        ctx.lineTo(-5, 12);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      planeXSlider.addEventListener('input', (e) => {
+        planeX = parseFloat(e.target.value);
+        updateFlightTelemetry();
+        drawAltitudeScene();
+      });
+
+      planeMslSlider.addEventListener('input', (e) => {
+        flightAltMsl = parseFloat(e.target.value);
+        updateFlightTelemetry();
+        drawAltitudeScene();
+      });
+
+      document.querySelectorAll('.flight-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          planeX = parseFloat(btn.dataset.x);
+          flightAltMsl = parseFloat(btn.dataset.msl);
+          planeXSlider.value = planeX;
+          planeMslSlider.value = flightAltMsl;
+          updateFlightTelemetry();
+          drawAltitudeScene();
+        });
+      });
+
+      autoPilotBtn.addEventListener('click', () => {
+        isAutoPilot = !isAutoPilot;
+        autoPilotBtn.className = isAutoPilot 
+          ? "px-2.5 py-1 rounded-md bg-zinc-200 text-zinc-950 font-semibold text-xs font-mono transition"
+          : "px-2.5 py-1 rounded-md bg-zinc-900 text-zinc-300 text-xs font-mono border border-zinc-800 hover:text-zinc-100 transition";
+      });
+
+      function animAltitudeLoop() {
+        if (isAutoPilot) {
+          planeX += 0.8;
+          if (planeX > 750) planeX = 60;
+          planeXSlider.value = planeX;
+          updateFlightTelemetry();
+        }
+        drawAltitudeScene();
+        requestAnimationFrame(animAltitudeLoop);
+      }
+
+      updateFlightTelemetry();
+      requestAnimationFrame(animAltitudeLoop);
+    })();
+
+    /* ========================================================================= */
+    /* 5. FLUJO LAMINAR VS TURBULENTO (MINIMALIST)                               */
+    /* ========================================================================= */
+    (function initLaminarFlow() {
+      const canvas = document.getElementById('laminarCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      let mode = 'tunnel';
+      let reynolds = 1200;
+      let fluidViscosity = 1.0;
+      let disturbanceTime = 0;
+
+      const tunnelBtn = document.getElementById('laminarModeTunnelBtn');
+      const jetBtn = document.getElementById('laminarModeJetBtn');
+      const regimeBadge = document.getElementById('reynoldsRegimeBadge');
+      const reynoldsSlider = document.getElementById('reynoldsSlider');
+      const reynoldsSliderLabel = document.getElementById('reynoldsSliderLabel');
+      const hudReynolds = document.getElementById('hudReynoldsNumber');
+      const hudViscosity = document.getElementById('hudFluidViscosity');
+      const hudDrag = document.getElementById('hudDragCoeff');
+      const injectDyeBtn = document.getElementById('injectDyeBtn');
+      const touchJetBtnContainer = document.getElementById('touchJetBtnContainer');
+      const touchJetBtn = document.getElementById('touchJetBtn');
+
+      const particles = [];
+      const numParticles = 160;
+      for (let i = 0; i < numParticles; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          vx: 0,
+          vy: 0,
+          color: '#d4d4d8',
+          size: Math.random() * 1.5 + 1
+        });
+      }
+
+      const dyeStreams = [
+        { y: 130, color: '#f43f5e' },
+        { y: 175, color: '#38bdf8' },
+        { y: 210, color: '#2dd4bf' },
+        { y: 245, color: '#eab308' },
+        { y: 290, color: '#a855f7' }
+      ];
+
+      function updateRegimeBadge(re) {
+        hudReynolds.textContent = `Re = ${Math.round(re)}`;
+        reynoldsSliderLabel.textContent = `Re = ${Math.round(re)}`;
+        
+        let cd = 0.42;
+        if (re < 2000) {
+          cd = (24 / Math.max(1, re * 0.05)).toFixed(2);
+          regimeBadge.textContent = "Laminar puro";
+        } else if (re < 4000) {
+          cd = "0.45";
+          regimeBadge.textContent = "Transición";
+        } else {
+          cd = (0.5 + (re / 10000) * 0.6).toFixed(2);
+          regimeBadge.textContent = "Turbulento";
+        }
+        hudDrag.textContent = cd;
+      }
+
+      tunnelBtn.addEventListener('click', () => {
+        mode = 'tunnel';
+        tunnelBtn.className = "px-2.5 py-1 rounded-md bg-zinc-200 text-zinc-950 font-medium transition";
+        jetBtn.className = "px-2.5 py-1 rounded-md text-zinc-400 hover:text-zinc-200 transition";
+        touchJetBtnContainer.classList.add('hidden');
+      });
+
+      jetBtn.addEventListener('click', () => {
+        mode = 'jet';
+        jetBtn.className = "px-2.5 py-1 rounded-md bg-zinc-200 text-zinc-950 font-medium transition";
+        tunnelBtn.className = "px-2.5 py-1 rounded-md text-zinc-400 hover:text-zinc-200 transition";
+        touchJetBtnContainer.classList.remove('hidden');
+      });
+
+      reynoldsSlider.addEventListener('input', (e) => {
+        reynolds = parseFloat(e.target.value);
+        updateRegimeBadge(reynolds);
+      });
+
+      document.querySelectorAll('.fluid-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.fluid-btn').forEach(b => {
+            b.className = "fluid-btn px-2.5 py-1 rounded-lg border bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-zinc-200 transition";
+          });
+          btn.className = "fluid-btn px-2.5 py-1 rounded-lg border bg-zinc-900 border-zinc-700 text-zinc-200 transition";
+          fluidViscosity = parseFloat(btn.dataset.visc);
+          hudViscosity.textContent = `${fluidViscosity} mPa·s`;
+
+          if (fluidViscosity > 100) reynolds = 250;
+          else if (fluidViscosity > 50) reynolds = 800;
+          else if (fluidViscosity < 0.1) reynolds = 4800;
+          else reynolds = 1200;
+
+          reynoldsSlider.value = reynolds;
+          updateRegimeBadge(reynolds);
+        });
+      });
+
+      injectDyeBtn.addEventListener('click', () => {
+        for (let i = 0; i < 30; i++) {
+          particles.push({
+            x: 10,
+            y: 110 + Math.random() * 200,
+            vx: 0,
+            vy: 0,
+            color: ['#f43f5e', '#38bdf8', '#2dd4bf', '#eab308'][Math.floor(Math.random() * 4)],
+            size: 2.8
+          });
+        }
+      });
+
+      touchJetBtn.addEventListener('click', () => {
+        disturbanceTime = 1.8;
+      });
+
+      let simTime = 0;
+
+      function drawLaminarSimulation() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        simTime += 0.02;
+
+        if (disturbanceTime > 0) disturbanceTime -= 0.02;
+
+        if (mode === 'tunnel') {
+          ctx.fillStyle = '#09090b';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          ctx.fillStyle = '#18181b';
+          ctx.fillRect(0, 0, canvas.width, 20);
+          ctx.fillRect(0, canvas.height - 20, canvas.width, 20);
+
+          const obsX = 280;
+          const obsY = 210;
+          const obsR = 32;
+
+          const turbulenceFactor = Math.max(0, (reynolds - 2200) / 4000);
+
+          dyeStreams.forEach(stream => {
+            ctx.strokeStyle = stream.color;
+            ctx.lineWidth = 1.5;
+            ctx.globalAlpha = 0.7;
+            ctx.beginPath();
+
+            for (let x = 0; x <= canvas.width; x += 10) {
+              let y = stream.y;
+              const distToObs = Math.hypot(x - obsX, y - obsY);
+
+              if (distToObs < obsR + 75) {
+                const dy = y - obsY;
+                const sign = dy >= 0 ? 1 : -1;
+                const push = (1 - (distToObs / (obsR + 75))) * 36 * sign;
+                y += push;
+              }
+
+              if (x > obsX + obsR && turbulenceFactor > 0.05) {
+                const wakeX = x - (obsX + obsR);
+                const vortexFreq = 0.04;
+                const vortexAmp = Math.min(42, wakeX * 0.16 * turbulenceFactor);
+                const eddy = Math.sin(wakeX * vortexFreq - simTime * 6) * vortexAmp;
+                y += eddy * (stream.y > obsY ? 1 : -1);
+              }
+
+              if (x === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+          });
+          ctx.globalAlpha = 1.0;
+
+          const baseSpeed = 2.2 + (reynolds / 2000) * 1.8;
+          particles.forEach(p => {
+            const dist = Math.hypot(p.x - obsX, p.y - obsY);
+            let vx = baseSpeed;
+            let vy = 0;
+
+            if (dist < obsR + 55) {
+              const sign = p.y >= obsY ? 1 : -1;
+              vy = ((obsR + 55 - dist) / 55) * 2.8 * sign;
+            }
+
+            if (p.x > obsX + obsR && turbulenceFactor > 0.05) {
+              const wakeX = p.x - (obsX + obsR);
+              const eddy = Math.sin(wakeX * 0.05 - simTime * 7) * 2.2 * turbulenceFactor;
+              vy += eddy;
+            }
+
+            p.x += vx;
+            p.y += vy;
+
+            if (p.x > canvas.width) {
+              p.x = 0;
+              p.y = 25 + Math.random() * (canvas.height - 50);
+            }
+
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          // Obstacle Cylinder
+          ctx.fillStyle = '#27272a';
+          ctx.beginPath();
+          ctx.arc(obsX, obsY, obsR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#52525b';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = '#d4d4d8';
+          ctx.font = '10px JetBrains Mono';
+          ctx.textAlign = 'center';
+          ctx.fillText('Cilindro', obsX, obsY + 3);
+
+        } else {
+          // Jet
+          ctx.fillStyle = '#09090b';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          ctx.fillStyle = '#18181b';
+          ctx.fillRect(0, 40, 150, canvas.height - 80);
+          ctx.strokeStyle = '#27272a';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(0, 40, 150, canvas.height - 80);
+
+          ctx.fillStyle = '#d4d4d8';
+          ctx.font = '11px Inter';
+          ctx.textAlign = 'center';
+          ctx.fillText('Tanque', 75, 110);
+
+          const nozY = 210;
+          const jetH = 24;
+
+          const isDisturbed = (disturbanceTime > 0) || (reynolds > 3200);
+
+          if (!isDisturbed) {
+            ctx.save();
+            ctx.fillStyle = 'rgba(212, 212, 216, 0.4)';
+            ctx.beginPath();
+            ctx.moveTo(150, nozY - jetH/2);
+            for (let x = 150; x <= 650; x += 10) {
+              const dx = x - 150;
+              const drop = 0.0006 * dx * dx;
+              ctx.lineTo(x, nozY - jetH/2 + drop);
+            }
+            for (let x = 650; x >= 150; x -= 10) {
+              const dx = x - 150;
+              const drop = 0.0006 * dx * dx;
+              ctx.lineTo(x, nozY + jetH/2 + drop);
+            }
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            for (let x = 150; x <= 650; x += 10) {
+              const dx = x - 150;
+              const drop = 0.0006 * dx * dx;
+              if (x === 150) ctx.moveTo(x, nozY - 3 + drop);
+              else ctx.lineTo(x, nozY - 3 + drop);
+            }
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.fillStyle = '#a1a1aa';
+            ctx.font = '11px JetBrains Mono';
+            ctx.textAlign = 'center';
+            ctx.fillText('Chorro Laminar ("Agua de Cristal")', 400, 140);
+          } else {
+            ctx.save();
+            ctx.fillStyle = 'rgba(212, 212, 216, 0.35)';
+            ctx.beginPath();
+            ctx.moveTo(150, nozY - jetH/2);
+            for (let x = 150; x <= 650; x += 8) {
+              const dx = x - 150;
+              const drop = 0.0006 * dx * dx;
+              const wave = Math.sin(dx * 0.1 - simTime * 15) * (dx * 0.04);
+              ctx.lineTo(x, nozY - jetH/2 + drop + wave);
+            }
+            for (let x = 650; x >= 150; x -= 8) {
+              const dx = x - 150;
+              const drop = 0.0006 * dx * dx;
+              const wave = Math.cos(dx * 0.1 - simTime * 15) * (dx * 0.04);
+              ctx.lineTo(x, nozY + jetH/2 + drop + wave);
+            }
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#a1a1aa';
+            for (let d = 0; d < 18; d++) {
+              const spX = 350 + Math.random() * 300;
+              const spY = nozY + 0.0006 * (spX - 150)**2 + (Math.random() * 36 - 18);
+              ctx.beginPath();
+              ctx.arc(spX, spY, Math.random() * 2 + 1, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+
+            ctx.fillStyle = '#f43f5e';
+            ctx.font = '11px JetBrains Mono';
+            ctx.textAlign = 'center';
+            ctx.fillText('Perturbación Turbulenta', 400, 140);
+          }
+        }
+
+        requestAnimationFrame(drawLaminarSimulation);
+      }
+
+      updateRegimeBadge(reynolds);
+      requestAnimationFrame(drawLaminarSimulation);
+    })();
   </script>
 </body>
 </html>
