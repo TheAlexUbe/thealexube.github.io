@@ -29,8 +29,8 @@ body{font-family:'Instrument Sans',system-ui,sans-serif;-webkit-font-smoothing:a
 .mono{font-family:'JetBrains Mono',monospace}
 
 /* ---------- deck shell ---------- */
-#viewport{position:fixed;inset:0;display:grid;place-items:center}
-#stage{position:relative;width:1920px;height:1080px;transform-origin:center center;background:var(--ink);overflow:hidden}
+#viewport{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;transform:translate(-50%,-50%);background:var(--ink);overflow:hidden}
 .slide{position:absolute;inset:0;width:1920px;height:1080px;padding:74px 112px 88px;overflow:hidden;display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .32s ease;background:var(--paper);color:var(--ink)}
 .slide.active{opacity:1;visibility:visible;z-index:3}
 
@@ -340,8 +340,8 @@ body.clean #chrome{display:none}
 @page{size:1920px 1080px;margin:0}
 @media print{
   html,body{height:auto;overflow:visible;background:#fff}
-  #viewport{position:static;display:block}
-  #stage{width:1920px;height:auto;transform:none !important;overflow:visible;background:none}
+  #viewport{position:static;display:block;overflow:visible}
+  #stage{position:relative;left:auto;top:auto;width:1920px;height:auto;transform:none !important;overflow:visible;background:none}
   .slide{position:relative;display:flex !important;opacity:1 !important;visibility:visible !important;page-break-after:always;break-after:page;width:1920px;height:1080px}
   .slide:last-child{page-break-after:auto;break-after:auto}
   #chrome{display:none !important}
@@ -847,7 +847,7 @@ body.clean #chrome{display:none}
 
   function resize(){
     const s = Math.min(window.innerWidth/1920, window.innerHeight/1080);
-    document.getElementById('stage').style.transform = 'scale('+s+')';
+    document.getElementById('stage').style.transform = 'translate(-50%, -50%) scale('+s+')';
   }
   window.addEventListener('resize', resize);
 
