@@ -57,13 +57,13 @@ Una diferencia que vale la pena grabarse: el METAR describe cómo está el cielo
 
 ## 13 · Reto: ahora te toca leerlo a ti · 50 s
 
-Ahora les toca a ustedes. Aquí tengo otro, didáctico: `METAR MMMX 172045Z 04012G22KT 5000 −TSRA BKN020CB 21/15 A3015`. Tienen veinte segundos. Cuatro preguntas: ¿de dónde sopla el viento y con qué fuerza? ¿Cuánta visibilidad hay? ¿Qué tiempo está ocurriendo y qué nube lo produce? ¿Cuál es el techo y a qué altura está?
+Ahora les toca a ustedes. Aquí tengo otro, didáctico: `METAR MMMX 172045Z 04012G22KT 3SM −TSRA BKN020CB 21/15 A3015`. Tienen veinte segundos. Cuatro preguntas: ¿de dónde sopla el viento y con qué fuerza? ¿Cuánta visibilidad hay? ¿Qué tiempo está ocurriendo y qué nube lo produce? ¿Cuál es el techo y a qué altura está?
 
 > *[Pausa. Que contesten. Si nadie se anima, pídele a una compañera el viento y a otra la visibilidad.]*
 
 ## 14 · Respuestas y cierre · 60 s
 
-Vamos con las respuestas. Viento: de los 040°, noreste, a 12 nudos con rachas de 22. Visibilidad: 5,000 metros, cinco kilómetros. Tiempo: lluvia ligera con tormenta, `−TSRA`, y la nube que lo produce es un cumulonimbus. Techo: 2,000 pies, `BKN020CB`. Con tormenta, rachas y un cumulonimbus a 2,000 pies, no es día de volar a la vista. Y me gustaría cerrar con esto: un METAR bien leído no adivina el futuro. Te dice con precisión cómo está el cielo **ahora**, para que la decisión de volar sea tuya y no una apuesta. Pero esa decisión no es solo del piloto. Ustedes son mis ojos y mis oídos en la cabina: si sienten un golpe de viento, si ven un rayo, si la turbulencia cambia, díganlo. Ese reporte completa el panorama que empezó con una línea de letras. Gracias, compañeras.
+Vamos con las respuestas. Viento: de los 040°, noreste, a 12 nudos con rachas de 22. Visibilidad: 3 millas estatutarias, unos 4.8 kilómetros. Tiempo: lluvia ligera con tormenta, `−TSRA`, y la nube que lo produce es un cumulonimbus. Techo: 2,000 pies, `BKN020CB`. Con tormenta, rachas y un cumulonimbus a 2,000 pies, no es día de volar a la vista. Y me gustaría cerrar con esto: un METAR bien leído no adivina el futuro. Te dice con precisión cómo está el cielo **ahora**, para que la decisión de volar sea tuya y no una apuesta. Pero esa decisión no es solo del piloto. Ustedes son mis ojos y mis oídos en la cabina: si sienten un golpe de viento, si ven un rayo, si la turbulencia cambia, díganlo. Ese reporte completa el panorama que empezó con una línea de letras. Gracias, compañeras.
 
 ---
 
